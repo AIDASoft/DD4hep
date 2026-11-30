@@ -383,6 +383,27 @@ if (DD4HEP_USE_GEANT4)
       DISABLED ${disable_mt_tests}
       FIXTURES_REQUIRED "ddsim_hepmc_mt2;ddsim_hepmc_mt4"
       LABELS "comparison;mt")
+
+    if(DD4HEP_USE_EDM4HEP)
+      # The HepMC3 event weights have to be in the EventHeader, their names in the file metadata
+      add_test(NAME t_ddsim_hepmc_event_weights
+        COMMAND "${CMAKE_INSTALL_PREFIX}/bin/run_test.sh"
+          ddsim --compactFile=${CMAKE_INSTALL_PREFIX}/DDDetectors/compact/SiD.xml
+                --output.physics 0
+                --runType=batch -N=3
+                --outputFile=hepmc_event_weights.root
+                --inputFiles=${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/weights.hepmc
+                --part.userParticleHandler=)
+      set_tests_properties(t_ddsim_hepmc_event_weights PROPERTIES
+        FIXTURES_SETUP ddsim_hepmc_event_weights
+        FAIL_REGULAR_EXPRESSION "ERROR;Error")
+
+      add_test(NAME t_ddsim_hepmc_event_weights_check
+        COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/check_hepmc3_event_weights.py
+                hepmc_event_weights.root Weight scale_up scale_down)
+      set_tests_properties(t_ddsim_hepmc_event_weights_check PROPERTIES
+        FIXTURES_REQUIRED ddsim_hepmc_event_weights)
+    endif()
   endif()
 
   if(DD4HEP_USE_EDM4HEP AND TARGET podio::podioIO AND podio_VERSION VERSION_GREATER_EQUAL 1.6.0)

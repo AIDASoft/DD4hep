@@ -574,6 +574,18 @@ void Geant4Output2EDM4hep::saveEvent(OutputContext<G4Event>& ctxt)  {
     }
 #endif
   }
+#if EDM4HEP_BUILD_VERSION >= EDM4HEP_VERSION(0, 99, 0)
+  // otherwise take the weights from the input event parameters (e.g. HepMC3), only if there is more than one
+  else if ( parameters ) {
+    auto const& dblParameters = parameters->dblParameters();
+    auto weights = dblParameters.find("EventWeights");
+    if (weights != dblParameters.end() && weights->second.size() > 1) {
+      for (auto const& weight: weights->second) {
+        header.addToWeights(weight);
+      }
+    }
+  }
+#endif
 
   m_frame.put(std::move(header_collection), "EventHeader");
 
