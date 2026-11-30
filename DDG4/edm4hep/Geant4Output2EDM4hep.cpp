@@ -112,6 +112,8 @@ namespace dd4hep {
       std::unique_ptr<RunParameters> m_runParameters = nullptr;
       /// FileParameters  to be written when file is closed
       std::unique_ptr<FileParameters> m_fileParameters = nullptr;
+      /// Names of the event weights taken from the event parameters, to be written when file is closed
+      std::vector<std::string> m_eventWeightNames {};
 
       /// Data conversion interface for MC particles to EDM4hep format
       void saveParticles(Geant4ParticleMap* particles);
@@ -361,6 +363,10 @@ void Geant4Output2EDM4hep::saveFileMetaData() {
     m_fileParameters->extractParameters(metaFrame);
     m_fileParameters.reset();
   }
+  if (!m_eventWeightNames.empty()) {
+    metaFrame.putParameter("EventWeightNames", m_eventWeightNames);
+    m_eventWeightNames.clear();
+  }
   m_file->writeFrame(metaFrame, podio::Category::Metadata);
 }
 
@@ -582,6 +588,12 @@ void Geant4Output2EDM4hep::saveEvent(OutputContext<G4Event>& ctxt)  {
     if (weights != dblParameters.end() && weights->second.size() > 1) {
       for (auto const& weight: weights->second) {
         header.addToWeights(weight);
+      }
+      auto const& strParameters = parameters->strParameters();
+      auto names = strParameters.find("EventWeightNames");
+      if (m_eventWeightNames.empty() && names != strParameters.end() &&
+          names->second.size() == weights->second.size()) {
+        m_eventWeightNames = names->second;
       }
     }
   }
