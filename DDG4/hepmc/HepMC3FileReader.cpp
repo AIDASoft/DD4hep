@@ -27,7 +27,6 @@
 #include "HepMC3EventReader.h"
 
 #include <DDG4/EventParameters.h>
-#include <DDG4/FileParameters.h>
 #include <DDG4/RunParameters.h>
 
 #include <HepMC3/ReaderFactory.h>
@@ -60,22 +59,16 @@ namespace dd4hep  {
         }
       }
 
-      // With several inputs the weights of the first one providing them are kept
-      if (const auto& weights = genEvent.weights(); !weights.empty()) {
-        m_dblValues.emplace("EventWeights", weights);
+      // With several inputs the weights and names of the first one providing weights are kept
+      const auto& weights = genEvent.weights();
+      if (weights.empty() || !m_dblValues.emplace("EventWeights", weights).second) {
+        return;
       }
       // Not using the GenEven::weight_names here because that checks for
       // emptyness and throws in that case. We don't care if we get an empty
       // vector at this point
       if (genEvent.run_info() && !genEvent.run_info()->weight_names().empty()) {
-        m_strValues.emplace("EventWeightNames", genEvent.weight_names());
-      }
-    }
-
-    template <class T=HepMC3::GenRunInfo> void FileParameters::ingestParameters(T const& runInfo) {
-      // Names of the event weights only if there is more than one, the ones of an earlier input are kept
-      if (const auto& names = runInfo.weight_names(); names.size() > 1) {
-        m_strValues.emplace("EventWeightNames", names);
+        m_strValues["EventWeightNames"] = genEvent.weight_names();
       }
     }
 
@@ -171,17 +164,6 @@ void HEPMC3FileReader::registerRunParameters() {
     parameters->ingestParameters(*(m_reader->run_info()));
   } catch(std::exception &e) {
     printout(ERROR,"HEPMC3FileReader::registerRunParameters","Failed to register run parameters: %s", e.what());
-  }
-  try {
-    // get FileParameters or create new if not existent yet
-    auto *fileParameters = context()->run().extension<FileParameters>(false);
-    if (!fileParameters) {
-      fileParameters = new FileParameters();
-      context()->run().addExtension<FileParameters>(fileParameters);
-    }
-    fileParameters->ingestParameters(*(m_reader->run_info()));
-  } catch(std::exception &e) {
-    printout(ERROR,"HEPMC3FileReader::registerRunParameters","Failed to register file parameters: %s", e.what());
   }
 }
 
