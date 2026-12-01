@@ -20,6 +20,10 @@ def main():
   input_events = get_reader(args.input).get("events")
   output_events = get_reader(args.output).get("events")
 
+  if len(input_events) != len(output_events):
+    print(f"ERROR: {len(output_events)} events in the output, expected {len(input_events)}")
+    return 1
+
   n_events = 0
   for in_event, out_event in zip(input_events, output_events):
     in_header = in_event.get("EventHeader")[0]
