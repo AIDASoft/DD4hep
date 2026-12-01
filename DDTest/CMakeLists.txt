@@ -196,14 +196,32 @@ if (DD4HEP_USE_GEANT4)
       --inputFiles=${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/ZH250_ISR.edm4hep.root
       --part.userParticleHandler=
     )
-    set_tests_properties(t_ddsimEDM4hepPlugins PROPERTIES FIXTURES_SETUP ddsim_edm4hep_ZH)
 
     # The event weights of the input EventHeader have to reach the output
+    add_test(NAME t_ddsimEDM4hepWeightedInput
+      COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/create_weighted_input.py
+              weighted_input.edm4hep.root)
+    set_tests_properties(t_ddsimEDM4hepWeightedInput PROPERTIES
+      FIXTURES_SETUP edm4hep_weighted_input)
+
+    add_test(NAME t_ddsimEDM4hepWeighted
+      COMMAND "${CMAKE_INSTALL_PREFIX}/bin/run_test.sh"
+        ddsim --compactFile=${CMAKE_INSTALL_PREFIX}/DDDetectors/compact/SiD.xml
+              --output.physics 0
+              --runType=batch -N=3
+              --outputFile=ddsim_weighted.edm4hep.root
+              --inputFiles=weighted_input.edm4hep.root
+              --part.userParticleHandler=)
+    set_tests_properties(t_ddsimEDM4hepWeighted PROPERTIES
+      FIXTURES_REQUIRED edm4hep_weighted_input
+      FIXTURES_SETUP ddsim_edm4hep_weighted
+      FAIL_REGULAR_EXPRESSION "ERROR;Error")
+
     add_test(NAME t_ddsimEDM4hepEventWeights
       COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/check_event_weights.py
-              ${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/ZH250_ISR.edm4hep.root ddsim_edm4hep_ZH.root)
+              weighted_input.edm4hep.root ddsim_weighted.edm4hep.root)
     set_tests_properties(t_ddsimEDM4hepEventWeights PROPERTIES
-      FIXTURES_REQUIRED ddsim_edm4hep_ZH)
+      FIXTURES_REQUIRED "edm4hep_weighted_input;ddsim_edm4hep_weighted")
   endif()
 
   #---Multi-threading tests---------------------------------------------------------
