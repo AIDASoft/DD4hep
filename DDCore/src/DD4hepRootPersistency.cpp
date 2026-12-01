@@ -366,9 +366,9 @@ namespace {
                id->GetName(), (void*)id.decoder());
       printout(INFO,"chkIDDescript","+++             Specs:%s",id.fieldDescription().c_str());
       for( const auto& fld : fields )
-        printout(INFO,"chkIDDescript","+++             Field:%-24s  -> %016llX  %3d %3d [%d,%d]",
+        printout(INFO,"chkIDDescript","+++             Field:%-24s  -> %016llX  %3d %3d [%lld,%lld]",
                  fld.first.c_str(), fld.second->mask(), fld.second->offset(), fld.second->width(),
-                 fld.second->minValue(), fld.second->maxValue());
+                 (long long)fld.second->minValue(), (long long)fld.second->maxValue());
       if ( fields.empty() )   {
         printout(ERROR,"chkIDDescript",
                  "+++ FAILED   IDDescriptor: %s Found invalid [EMPTY] ID descriptor!",
