@@ -169,9 +169,9 @@ DigiSegmentationTool::split_context(const std::string& split_by)  const {
     }
     splitter.cell_mask = (splitter.cell_mask << e->width());
     printout(INFO,"DigiSegmentationTool",
-             "%-24s %-8s [%3d,%7d] width:%2d offset:%2d mask:%016lX Split:%016lX Det:%016lX Cells:%016lX",
+             "%-24s %-8s [%3lld,%7lld] width:%2d offset:%2d mask:%016lX Split:%016lX Det:%016lX Cells:%016lX",
              this->iddescriptor.name(), e->name().c_str(),
-             e->minValue(), e->maxValue(), e->width(), e->offset(),
+             (long long)e->minValue(), (long long)e->maxValue(), e->width(), e->offset(),
              e->mask(), splitter.split_mask, splitter.det_mask, splitter.cell_mask);
     if ( splitter.field ) break;
   }
