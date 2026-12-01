@@ -12,20 +12,20 @@
 #ifndef DDSEGMENTATION_BITFIELDCODER_H
 #define DDSEGMENTATION_BITFIELDCODER_H 1
 
+#include <cstdint>
+#include <functional>
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
-#include <cstdint>
 
 namespace dd4hep {
 
   namespace DDSegmentation {
 
-    typedef int64_t  FieldID;
-    typedef uint64_t CellID;
-    typedef uint64_t VolumeID;
-
-    class StringTokenizer ; 
+    using FieldID  = int64_t;
+    using CellID   = uint64_t;
+    using VolumeID = uint64_t;
 
     /// Helper class for BitFieldCoder that corresponds to one field value. 
     class BitFieldElement   {
@@ -33,10 +33,6 @@ namespace dd4hep {
     public :
       /// Default constructor
       BitFieldElement() = default ;
-      /// Copy constructor
-      BitFieldElement(const BitFieldElement&) = default ;
-      /// Move constructor
-      BitFieldElement(BitFieldElement&&) = default ;
 
       /** The standard c'tor.
        * @param  name          name of the field
@@ -44,38 +40,33 @@ namespace dd4hep {
        * @param  signedWidth   width of field, negative if field is signed
        */
       BitFieldElement( const std::string& name, unsigned offset, int signedWidth ) ; 
-      /// Default destructor
-      ~BitFieldElement() = default ;
-
-      /// Assignment operator
-      BitFieldElement& operator=(const BitFieldElement&) = default ;
 
       /// calculate this field's value given an external 64 bit bitmap 
-      FieldID value(CellID bitfield) const;
+      [[nodiscard]] FieldID value(CellID bitfield) const noexcept ;
 
       // assign the given value to the bit field
       void set(CellID& bitfield, FieldID value) const ;
 
       /** The field's name */
-      const std::string& name() const { return _name ; }
+      [[nodiscard]] const std::string& name() const noexcept { return _name ; }
 
       /** The field's offset */
-      unsigned offset() const { return _offset ; }
+      [[nodiscard]] unsigned offset() const noexcept { return _offset ; }
 
       /** The field's width */
-      unsigned width() const  { return _width ; }
+      [[nodiscard]] unsigned width() const noexcept  { return _width ; }
 
       /** True if field is interpreted as signed */
-      bool isSigned() const   { return _isSigned ; }
+      [[nodiscard]] bool isSigned() const noexcept   { return _isSigned ; }
 
       /** The field's mask */
-      CellID mask() const     { return _mask ; }
+      [[nodiscard]] CellID mask() const noexcept     { return _mask ; }
 
       /** Minimal value  */
-      FieldID minValue()  const  { return _minVal;  }
+      [[nodiscard]] FieldID minValue() const noexcept  { return _minVal;  }
 
       /** Maximal value  */
-      FieldID maxValue()  const  { return _maxVal;  }
+      [[nodiscard]] FieldID maxValue() const noexcept  { return _maxVal;  }
 
     protected:
   
@@ -112,20 +103,11 @@ namespace dd4hep {
      */  
     class BitFieldCoder{
     public :
-      typedef std::map<std::string, unsigned int> IndexMap ;
+      using IndexMap = std::map<std::string, unsigned int, std::less<>> ;
 
     public :
       /// Default constructor
       BitFieldCoder() = default ;
-      /// Copy constructor
-      BitFieldCoder(const BitFieldCoder&) = default ;
-      /// Move constructor
-      BitFieldCoder(BitFieldCoder&&) = default ;
-      /// Default destructor
-      ~BitFieldCoder() = default ;
-
-      /// Assignment operator
-      BitFieldCoder& operator=(const BitFieldCoder&) = default ;
     
       /** The c'tor takes an initialization string of the form:<br>
        *  \<fieldDesc\>[,\<fieldDesc\>...]<br>
@@ -141,34 +123,34 @@ namespace dd4hep {
        *  significant (bit 63). <br>
        *  Example: "layer:7,system:-3,barrel:3,theta:32:11,phi:11"
        */
-      BitFieldCoder( const std::string& initString ) : _joined(0){
+      BitFieldCoder( const std::string& initString ) {
         init( initString ) ;
       }
 
       /** return a new 64bit value given as high and low 32bit words.
        */
-      static CellID toLong(unsigned low_Word, unsigned high_Word ) {
+      [[nodiscard]] static constexpr CellID toLong(unsigned low_Word, unsigned high_Word ) noexcept {
         return (  ( low_Word & 0xffffffffULL ) |  ( ( high_Word & 0xffffffffULL ) << 32 ) ) ; 
       }
     
       /** The low  word, bits 0-31
        */
-      static unsigned lowWord(CellID bitfield)  { return unsigned( bitfield &  0xffffFFFFUL ); } 
+      [[nodiscard]] static constexpr unsigned lowWord(CellID bitfield) noexcept  { return unsigned( bitfield &  0xffffFFFFUL ); } 
 
       /** The high  word, bits 32-63
        */
-      static unsigned highWord(CellID bitfield) { return unsigned( bitfield >> 32); }
+      [[nodiscard]] static constexpr unsigned highWord(CellID bitfield) noexcept { return unsigned( bitfield >> 32); }
 
       /** get value of sub-field specified by index 
        */
-      FieldID get(CellID bitfield, size_t idx) const { 
+      [[nodiscard]] FieldID get(CellID bitfield, size_t idx) const { 
         return _fields.at(idx).value( bitfield )  ;
       }
     
       /** Access to field through name .
        */
-      FieldID get(CellID bitfield, const std::string& name) const {
-        return _fields.at( index( name ) ).value( bitfield ) ;
+      [[nodiscard]] FieldID get(CellID bitfield, std::string_view name) const {
+        return _fields[ index( name ) ].value( bitfield ) ;
       }
 
       /** set value of sub-field specified by index 
@@ -179,24 +161,24 @@ namespace dd4hep {
     
       /** Access to field through name .
        */
-      void set(CellID& bitfield, const std::string& name, FieldID value) const {
-        _fields.at( index( name ) ).set( bitfield, value ) ;
+      void set(CellID& bitfield, std::string_view name, FieldID value) const {
+        _fields[ index( name ) ].set( bitfield, value ) ;
       }
 
       /** Highest bit used in fields [0-63]
        */
-      unsigned highestBit() const ;
+      [[nodiscard]] unsigned highestBit() const noexcept ;
 
       /** Number of values */
-      size_t size() const { return _fields.size() ; }
+      [[nodiscard]] size_t size() const noexcept { return _fields.size() ; }
 
       /** Index for field named 'name' 
        */
-      size_t index( const std::string& name) const ;
+      [[nodiscard]] size_t index( std::string_view name ) const ;
 
       /** Const Access to field through name .
        */
-      const BitFieldElement& operator[](const std::string& name) const { 
+      const BitFieldElement& operator[](std::string_view name) const { 
         return _fields[ index( name ) ] ;
       }
 
@@ -208,18 +190,18 @@ namespace dd4hep {
 
       /** Return a valid description string of all fields
        */
-      std::string fieldDescription() const ;
+      [[nodiscard]] std::string fieldDescription() const ;
 
       /** Return a string with a comma separated list of the current sub field values 
        */
-      std::string valueString(CellID bitfield) const ;
+      [[nodiscard]] std::string valueString(CellID bitfield) const ;
 
-      const std::vector<BitFieldElement>& fields()  const  {
+      [[nodiscard]] const std::vector<BitFieldElement>& fields() const noexcept {
         return _fields;
       }
     
       /** the mask of all the bits used in the description */
-      CellID mask() const { return _joined ; }
+      [[nodiscard]] CellID mask() const noexcept { return _joined ; }
 
     protected:
 
@@ -230,7 +212,7 @@ namespace dd4hep {
       /** Decode the initialization string as described in the constructor.
        *  @see BitFieldCoder( const std::string& initString )
        */
-      void init( const std::string& initString) ;
+      void init( std::string_view initString ) ;
 
     protected:
       // -------------- data members:--------------
@@ -249,7 +231,7 @@ namespace dd4hep {
      *    @author F.Gaede, DESY
      *    @date  2013-06
      */
-    class StringTokenizer{
+    class [[deprecated("StringTokenizer is no longer used by DD4hep and will be removed")]] StringTokenizer{
       std::vector< std::string >& _tokens ;
       char _del ;
       char _last ;
