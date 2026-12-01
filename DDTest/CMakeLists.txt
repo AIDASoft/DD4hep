@@ -348,7 +348,7 @@ if (DD4HEP_USE_GEANT4)
       FIXTURES_REQUIRED "ddsim_hepmc_mt2;ddsim_hepmc_mt4"
       LABELS "comparison;mt")
 
-    if(DD4HEP_USE_EDM4HEP)
+    if(DD4HEP_USE_EDM4HEP AND podio_VERSION VERSION_GREATER_EQUAL 1.6.0)
       # The HepMC3 event weights have to be in the EventHeader, their names in the file metadata
       add_test(NAME t_ddsim_hepmc_event_weights
         COMMAND "${CMAKE_INSTALL_PREFIX}/bin/run_test.sh"
@@ -363,7 +363,7 @@ if (DD4HEP_USE_GEANT4)
         FAIL_REGULAR_EXPRESSION "ERROR;Error")
 
       add_test(NAME t_ddsim_hepmc_event_weights_check
-        COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/check_hepmc3_event_weights.py
+        COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/check_hepmc3_event_weights.py
                 hepmc_event_weights.root Weight scale_up scale_down)
       set_tests_properties(t_ddsim_hepmc_event_weights_check PROPERTIES
         FIXTURES_REQUIRED ddsim_hepmc_event_weights)
