@@ -200,7 +200,7 @@ if (DD4HEP_USE_GEANT4)
 
     # The event weights of the input EventHeader have to reach the output
     add_test(NAME t_ddsimEDM4hepEventWeights
-      COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/check_event_weights.py
+      COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/check_event_weights.py
               ${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/ZH250_ISR.edm4hep.root ddsim_edm4hep_ZH.root)
     set_tests_properties(t_ddsimEDM4hepEventWeights PROPERTIES
       FIXTURES_REQUIRED ddsim_edm4hep_ZH)
