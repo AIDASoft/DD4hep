@@ -108,9 +108,37 @@ int main(int /* argc */, char** /* argv */ ){
     bfu64.set( cid, "a", 0x123456789abcdefLL );
     test( bfu64.get( cid, "a" ), FieldID(0x123456789abcdefLL), " acces field value: a:64" );
 
+    // descriptions and values as strings
+    test( bf.fieldDescription(), std::string("system:0:5,side:5:-2,layer:7:9,module:16:8,sensor:24:8,x:32:-16,y:48:-16"),
+          " field description" );
+    test( bf.valueString( field ), std::string("system:30,side:1,layer:373,module:254,sensor:202,x:-310,y:-16710"),
+          " value string" );
+
+    // whitespace and a leading '+' around numbers are allowed, empty tokens are skipped
+    const BitFieldCoder bfws("a: 3 ,b:8: -4\n,c:+2,,d::3");
+    test( bfws["b"].offset(), 8u, " offset with whitespace" );
+    test( bfws["b"].width(),  4u, " width with whitespace" );
+    test( bfws["b"].isSigned(), true, " signed with whitespace" );
+    test( bfws["c"].offset(), 12u, " offset after whitespace" );
+    test( bfws["c"].width(),  2u, " width with '+'" );
+    test( bfws["d"].offset(), 14u, " offset after empty tokens" );
+    test( bfws["d"].width(),  3u, " width after empty tokens" );
+
+    static_assert( BitFieldCoder::toLong( 0x1, 0x2 ) == 0x200000001ULL );
+    static_assert( BitFieldCoder::lowWord( 0x200000001ULL ) == 0x1 );
+    static_assert( BitFieldCoder::highWord( 0x200000001ULL ) == 0x2 );
+
     // invalid descriptions
     test( throws( [] { BitFieldCoder("a:65"); } ), " width too large" );
     test( throws( [] { BitFieldCoder("a:4,b:2:4"); } ), " overlapping fields" );
+    test( throws( [] { BitFieldCoder("a:3x"); } ), " invalid width" );
+    test( throws( [] { BitFieldCoder("a:1:x"); } ), " invalid width" );
+    test( throws( [] { BitFieldCoder("a:x:3"); } ), " invalid offset" );
+    test( throws( [] { BitFieldCoder("a:+-3"); } ), " invalid sign" );
+    test( throws( [] { BitFieldCoder("a:-1:3"); } ), " negative offset" );
+    test( throws( [] { BitFieldCoder("a:1:2:3"); } ), " too many subfields" );
+    test( throws( [] { BitFieldCoder("a"); } ), " too few subfields" );
+    test( throws( [&] { (void)bf.index( "unknown" ); } ), " unknown field name" );
 
 
     // --------------------------------------------------------------------
