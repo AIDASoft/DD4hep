@@ -543,6 +543,106 @@ if (DD4HEP_USE_GEANT4)
     FIXTURES_REQUIRED "ddsim_gps_mt2;ddsim_gps_mt4"
     LABELS "comparison;mt;gps")
 
+  #---Calorimeter calibration hits--------------------------------------------------
+  add_test(NAME t_ddsim_calib_pion_reference
+    COMMAND "${CMAKE_INSTALL_PREFIX}/bin/run_test.sh"
+      ddsim --compactFile=${CMAKE_INSTALL_PREFIX}/DDDetectors/compact/SiD.xml
+            --output.physics 0
+            --runType=batch -N=5 -G
+            --outputFile=ddsim_calib_pion_reference.root
+            --random.seed=555555
+            --random.enableEventSeed
+            --gun.position \"0.0 0.0 1.0*cm\"
+            --gun.direction \"1.0 0.0 0.5\"
+            --gun.particle=pi-
+            --gun.energy=10*GeV
+            --part.userParticleHandler=)
+  set_tests_properties(t_ddsim_calib_pion_reference PROPERTIES
+    FIXTURES_SETUP ddsim_calib_pion_reference
+    FAIL_REGULAR_EXPRESSION "Exception;EXCEPTION;ERROR;Error"
+    LABELS "calib")
+
+  add_test(NAME t_ddsim_calib_pion
+    COMMAND "${CMAKE_INSTALL_PREFIX}/bin/run_test.sh"
+      ddsim --compactFile=${CMAKE_INSTALL_PREFIX}/DDDetectors/compact/SiD.xml
+            --output.physics 0
+            --runType=batch -N=5 -G
+            --outputFile=ddsim_calib_pion.root
+            --random.seed=555555
+            --random.enableEventSeed
+            --gun.position \"0.0 0.0 1.0*cm\"
+            --gun.direction \"1.0 0.0 0.5\"
+            --gun.particle=pi-
+            --gun.energy=10*GeV
+            --part.userParticleHandler=
+            --action.calo Geant4CalibrationCalorimeterAction
+            --action.step Geant4EnergyBalanceAction/EnergyBalance)
+  set_tests_properties(t_ddsim_calib_pion PROPERTIES
+    FIXTURES_SETUP ddsim_calib_pion
+    PASS_REGULAR_EXPRESSION "EnergyBalance: PASSED"
+    FAIL_REGULAR_EXPRESSION "Exception;EXCEPTION;ERROR;Error;EnergyBalance: FAILED"
+    LABELS "calib")
+
+  add_test(NAME t_ddsim_calib_pion_reference_compare
+    COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
+            ddsim_calib_pion_reference.root ddsim_calib_pion.root --tolerance=1e-9)
+  set_tests_properties(t_ddsim_calib_pion_reference_compare PROPERTIES
+    FIXTURES_REQUIRED "ddsim_calib_pion_reference;ddsim_calib_pion"
+    LABELS "comparison;calib")
+
+  add_test(NAME t_ddsim_calib_muon_mt1
+    COMMAND "${CMAKE_INSTALL_PREFIX}/bin/run_test.sh"
+      ddsim --compactFile=${CMAKE_INSTALL_PREFIX}/DDDetectors/compact/SiD.xml
+            --output.physics 0
+            --runType=batch -N=5 -j 1 -G
+            --outputFile=ddsim_calib_muon_mt1.root
+            --random.seed=333333
+            --random.enableEventSeed
+            --gun.position \"0.0 0.0 1.0*cm\"
+            --gun.direction \"1.0 0.0 1.0\"
+            --gun.particle=mu-
+            --gun.energy=10*GeV
+            --part.userParticleHandler=
+            --action.calo Geant4CalibrationCalorimeterAction
+            --action.step Geant4EnergyBalanceAction/EnergyBalance)
+  set_tests_properties(t_ddsim_calib_muon_mt1 PROPERTIES
+    FIXTURES_SETUP ddsim_calib_muon_mt1
+    PASS_REGULAR_EXPRESSION "EnergyBalance: PASSED"
+    FAIL_REGULAR_EXPRESSION "Exception;EXCEPTION;ERROR;Error;EnergyBalance: FAILED"
+    DISABLED ${disable_mt_tests}
+    LABELS "calib;singlethread")
+
+  add_test(NAME t_ddsim_calib_muon_mt2
+    COMMAND "${CMAKE_INSTALL_PREFIX}/bin/run_test.sh"
+      ddsim --compactFile=${CMAKE_INSTALL_PREFIX}/DDDetectors/compact/SiD.xml
+            --output.physics 0
+            --runType=batch -N=5 -j 2 -G
+            --outputFile=ddsim_calib_muon_mt2.root
+            --random.seed=333333
+            --random.enableEventSeed
+            --gun.position \"0.0 0.0 1.0*cm\"
+            --gun.direction \"1.0 0.0 1.0\"
+            --gun.particle=mu-
+            --gun.energy=10*GeV
+            --part.userParticleHandler=
+            --action.calo Geant4CalibrationCalorimeterAction
+            --action.step Geant4EnergyBalanceAction/EnergyBalance)
+  set_tests_properties(t_ddsim_calib_muon_mt2 PROPERTIES
+    FIXTURES_SETUP ddsim_calib_muon_mt2
+    PROCESSORS 2
+    PASS_REGULAR_EXPRESSION "EnergyBalance: PASSED"
+    FAIL_REGULAR_EXPRESSION "Exception;EXCEPTION;ERROR;Error;EnergyBalance: FAILED"
+    DISABLED ${disable_mt_tests}
+    LABELS "calib;multithread")
+
+  add_test(NAME t_ddsim_calib_muon_mt1_mt2_compare
+    COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
+            ddsim_calib_muon_mt1.root ddsim_calib_muon_mt2.root --tolerance=1e-9)
+  set_tests_properties(t_ddsim_calib_muon_mt1_mt2_compare PROPERTIES
+    FIXTURES_REQUIRED "ddsim_calib_muon_mt1;ddsim_calib_muon_mt2"
+    DISABLED ${disable_mt_tests}
+    LABELS "comparison;calib;mt")
+
 endif()
 install(DIRECTORY include/DD4hep DESTINATION include)
 
