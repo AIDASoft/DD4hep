@@ -591,6 +591,14 @@ if (DD4HEP_USE_GEANT4)
       REGEX_FAIL "Exception;EXCEPTION;ERROR;Error" )
   endforeach(script)
   #
+  # Action parameters for readouts with named collections (Geant4.setupDetector)
+  dd4hep_add_test_reg( ClientTests_sim_geant4_MultiCollectionsParameters
+    COMMAND    "${CMAKE_INSTALL_PREFIX}/bin/run_test_ClientTests.sh"
+    EXEC_ARGS  ${Python_EXECUTABLE} ${ClientTestsEx_INSTALL}/scripts/MultiCollectionsParameters.py
+               -compact ${ClientTestsEx_INSTALL}/compact/MultiCollections.xml
+    REGEX_PASS "MultiCollectionsParameters: PASSED"
+    REGEX_FAIL "MultiCollectionsParameters: FAILED;Exception;EXCEPTION;ERROR;Error" )
+  #
   # Test setting properties to a single sub-detector
   dd4hep_add_test_reg( ClientTests_sim_geant4_minitel_config_region_subdet
     COMMAND    "${CMAKE_INSTALL_PREFIX}/bin/run_test_ClientTests.sh"
