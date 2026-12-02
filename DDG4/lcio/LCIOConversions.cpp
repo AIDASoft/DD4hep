@@ -232,6 +232,10 @@ namespace dd4hep {
             lc_hit->addMCParticleContribution(lc_mcp, c.deposit/CLHEP::GeV, c.time/CLHEP::ns);
           }
         }
+        /// Hits without contributions (e.g. calibration hits) carry their energy only in energyDeposit
+        if ( hit->truth.empty() )  {
+          lc_hit->setEnergy(hit->energyDeposit/CLHEP::GeV);
+        }
       }
       if(isNewCollection) {
         lc_evt->addCollection(lc_coll, hc_nam);
