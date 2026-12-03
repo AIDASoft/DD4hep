@@ -581,7 +581,7 @@ void Geant4Output2EDM4hep::saveEvent(OutputContext<G4Event>& ctxt)  {
 #endif
   }
 #if EDM4HEP_BUILD_VERSION >= EDM4HEP_VERSION(0, 99, 0)
-  // otherwise take the weights from the input event parameters (e.g. HepMC3), only if there is more than one
+  // if there is no input eventheader (e.g., HepMC3), store additional weights
   else if ( parameters ) {
     auto const& dblParameters = parameters->dblParameters();
     auto weights = dblParameters.find("EventWeights");
