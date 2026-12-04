@@ -196,6 +196,32 @@ if (DD4HEP_USE_GEANT4)
       --inputFiles=${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/ZH250_ISR.edm4hep.root
       --part.userParticleHandler=
     )
+
+    # The event weights of the input EventHeader have to reach the output
+    add_test(NAME t_ddsimEDM4hepWeightedInput
+      COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/create_weighted_input.py
+              weighted_input.edm4hep.root)
+    set_tests_properties(t_ddsimEDM4hepWeightedInput PROPERTIES
+      FIXTURES_SETUP edm4hep_weighted_input)
+
+    add_test(NAME t_ddsimEDM4hepWeighted
+      COMMAND "${CMAKE_INSTALL_PREFIX}/bin/run_test.sh"
+        ddsim --compactFile=${CMAKE_INSTALL_PREFIX}/DDDetectors/compact/SiD.xml
+              --output.physics 0
+              --runType=batch -N=3
+              --outputFile=ddsim_weighted.edm4hep.root
+              --inputFiles=weighted_input.edm4hep.root
+              --part.userParticleHandler=)
+    set_tests_properties(t_ddsimEDM4hepWeighted PROPERTIES
+      FIXTURES_REQUIRED edm4hep_weighted_input
+      FIXTURES_SETUP ddsim_edm4hep_weighted
+      FAIL_REGULAR_EXPRESSION "ERROR;Error")
+
+    add_test(NAME t_ddsimEDM4hepEventWeights
+      COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/check_event_weights.py
+              weighted_input.edm4hep.root ddsim_weighted.edm4hep.root)
+    set_tests_properties(t_ddsimEDM4hepEventWeights PROPERTIES
+      FIXTURES_REQUIRED "edm4hep_weighted_input;ddsim_edm4hep_weighted")
   endif()
 
   # merging of the calorimeter hit contributions of the same MCParticle in the EDM4hep output:
@@ -261,6 +287,16 @@ if (DD4HEP_USE_GEANT4)
     DISABLED ${disable_mt_tests}
     LABELS "gun;singlethread")
 
+  if(DD4HEP_USE_EDM4HEP AND podio_VERSION VERSION_GREATER_EQUAL 1.6.0)
+    # Without event weights from the input, the event weight has to be 1
+    add_test(NAME t_ddsim_gun_default_event_weight
+      COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/check_default_event_weight.py gun_mt1.root)
+    set_tests_properties(t_ddsim_gun_default_event_weight PROPERTIES
+      FIXTURES_REQUIRED ddsim_gun_mt1
+      DISABLED ${disable_mt_tests}
+      LABELS "gun")
+  endif()
+
   add_test(NAME t_ddsim_gun_mt2
     COMMAND "${CMAKE_INSTALL_PREFIX}/bin/run_test.sh"
       ddsim --compactFile=${CMAKE_INSTALL_PREFIX}/DDDetectors/compact/SiD.xml
@@ -304,7 +340,7 @@ if (DD4HEP_USE_GEANT4)
     LABELS "gun;multithread")
 
   add_test(NAME t_ddsim_gun_mt1_mt2_compare
-    COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
+    COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
             gun_mt1.root gun_mt2.root --tolerance=1e-9)
   set_tests_properties(t_ddsim_gun_mt1_mt2_compare PROPERTIES
     FIXTURES_REQUIRED "ddsim_gun_mt1;ddsim_gun_mt2"
@@ -312,7 +348,7 @@ if (DD4HEP_USE_GEANT4)
     LABELS "comparison;gun")
 
   add_test(NAME t_ddsim_gun_mt2_mt4_compare
-    COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
+    COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
             gun_mt2.root gun_mt4.root --tolerance=1e-9)
   set_tests_properties(t_ddsim_gun_mt2_mt4_compare PROPERTIES
     FIXTURES_REQUIRED "ddsim_gun_mt2;ddsim_gun_mt4"
@@ -369,7 +405,7 @@ if (DD4HEP_USE_GEANT4)
       FAIL_REGULAR_EXPRESSION "ERROR;Error")
 
     add_test(NAME t_ddsim_hepmc_mt1_mt2_compare
-      COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
+      COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
               hepmc_mt1.root hepmc_mt2.root --tolerance=1e-9)
     set_tests_properties(t_ddsim_hepmc_mt1_mt2_compare PROPERTIES
       DISABLED ${disable_mt_tests}
@@ -377,12 +413,33 @@ if (DD4HEP_USE_GEANT4)
       LABELS "comparison;mt")
 
     add_test(NAME t_ddsim_hepmc_mt2_mt4_compare
-      COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
+      COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
               hepmc_mt2.root hepmc_mt4.root --tolerance=1e-9)
     set_tests_properties(t_ddsim_hepmc_mt2_mt4_compare PROPERTIES
       DISABLED ${disable_mt_tests}
       FIXTURES_REQUIRED "ddsim_hepmc_mt2;ddsim_hepmc_mt4"
       LABELS "comparison;mt")
+
+    if(DD4HEP_USE_EDM4HEP AND podio_VERSION VERSION_GREATER_EQUAL 1.6.0)
+      # The HepMC3 event weights have to be in the EventHeader, their names in the file metadata
+      add_test(NAME t_ddsim_hepmc_event_weights
+        COMMAND "${CMAKE_INSTALL_PREFIX}/bin/run_test.sh"
+          ddsim --compactFile=${CMAKE_INSTALL_PREFIX}/DDDetectors/compact/SiD.xml
+                --output.physics 0
+                --runType=batch -N=3
+                --outputFile=hepmc_event_weights.root
+                --inputFiles=${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/weights.hepmc
+                --part.userParticleHandler=)
+      set_tests_properties(t_ddsim_hepmc_event_weights PROPERTIES
+        FIXTURES_SETUP ddsim_hepmc_event_weights
+        FAIL_REGULAR_EXPRESSION "ERROR;Error")
+
+      add_test(NAME t_ddsim_hepmc_event_weights_check
+        COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/check_hepmc3_event_weights.py
+                hepmc_event_weights.root Weight scale_up scale_down)
+      set_tests_properties(t_ddsim_hepmc_event_weights_check PROPERTIES
+        FIXTURES_REQUIRED ddsim_hepmc_event_weights)
+    endif()
   endif()
 
   if(DD4HEP_USE_EDM4HEP AND TARGET podio::podioIO AND podio_VERSION VERSION_GREATER_EQUAL 1.6.0)
@@ -431,14 +488,14 @@ if (DD4HEP_USE_GEANT4)
       FAIL_REGULAR_EXPRESSION "ERROR;Error")
 
     add_test(NAME t_ddsim_edm4hep_mt1_mt2_compare
-      COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
+      COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
               edm4hep_mt1.root edm4hep_mt2.root --tolerance=1e-9)
     set_tests_properties(t_ddsim_edm4hep_mt1_mt2_compare PROPERTIES
       FIXTURES_REQUIRED "ddsim_edm4hep_mt1;ddsim_edm4hep_mt2"
       LABELS "comparison;mt")
 
     add_test(NAME t_ddsim_edm4hep_mt2_mt4_compare
-      COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
+      COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
               edm4hep_mt2.root edm4hep_mt4.root --tolerance=1e-9)
     set_tests_properties(t_ddsim_edm4hep_mt2_mt4_compare PROPERTIES
       FIXTURES_REQUIRED "ddsim_edm4hep_mt2;ddsim_edm4hep_mt4"
@@ -493,7 +550,7 @@ if (DD4HEP_USE_GEANT4)
     FAIL_REGULAR_EXPRESSION "Exception;EXCEPTION;ERROR;Error")
 
   add_test(NAME t_ddsim_g4gun_mt2_mt4_compare
-    COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
+    COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
             g4gun_mt2.root g4gun_mt4.root --tolerance=1e-9)
   set_tests_properties(t_ddsim_g4gun_mt2_mt4_compare PROPERTIES
     FIXTURES_REQUIRED "ddsim_g4gun_mt2;ddsim_g4gun_mt4"
@@ -547,7 +604,7 @@ if (DD4HEP_USE_GEANT4)
     FAIL_REGULAR_EXPRESSION "Exception;EXCEPTION;ERROR;Error")
 
   add_test(NAME t_ddsim_gps_mt2_mt4_compare
-    COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
+    COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/compare_simulation_output.py
             gps_mt2.root gps_mt4.root --tolerance=1e-9)
   set_tests_properties(t_ddsim_gps_mt2_mt4_compare PROPERTIES
     FIXTURES_REQUIRED "ddsim_gps_mt2;ddsim_gps_mt4"

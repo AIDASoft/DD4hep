@@ -120,6 +120,8 @@ namespace dd4hep {
       std::unique_ptr<RunParameters> m_runParameters = nullptr;
       /// FileParameters  to be written when file is closed
       std::unique_ptr<FileParameters> m_fileParameters = nullptr;
+      /// Names of the event weights taken from the event parameters, to be written when file is closed
+      std::vector<std::string> m_eventWeightNames {};
 
       /// Data conversion interface for MC particles to EDM4hep format
       void saveParticles(Geant4ParticleMap* particles);
@@ -369,6 +371,10 @@ void Geant4Output2EDM4hep::saveFileMetaData() {
     m_fileParameters->extractParameters(metaFrame);
     m_fileParameters.reset();
   }
+  if (!m_eventWeightNames.empty()) {
+    metaFrame.putParameter("EventWeightNames", m_eventWeightNames);
+    m_eventWeightNames.clear();
+  }
   m_file->writeFrame(metaFrame, podio::Category::Metadata);
 }
 
@@ -543,14 +549,15 @@ void Geant4Output2EDM4hep::saveEvent(OutputContext<G4Event>& ctxt)  {
   int runNumber(0), eventNumber(0);
   const int eventNumberOffset(m_eventNumberOffset > 0 ? m_eventNumberOffset : 0);
   const int runNumberOffset(m_runNumberOffset > 0 ? m_runNumberOffset : 0);
-  double eventWeight{0};
+  // Weight 1 if the input does not provide one (e.g. particle gun)
+  double eventWeight{1};
   // Get event number, run number and parameters from extension ...
   if ( parameters ) {
     runNumber = parameters->runNumber() + runNumberOffset;
     eventNumber = parameters->eventNumber() + eventNumberOffset;
     parameters->extractParameters(m_frame);
 #if PODIO_BUILD_VERSION > PODIO_VERSION(0, 99, 0)
-    eventWeight = m_frame.getParameter<double>("EventWeights").value_or(0.0);
+    eventWeight = m_frame.getParameter<double>("EventWeights").value_or(1.0);
 #else
     eventWeight = m_frame.getParameter<double>("EventWeights");
 #endif
@@ -574,12 +581,31 @@ void Geant4Output2EDM4hep::saveEvent(OutputContext<G4Event>& ctxt)  {
   auto* meh = context()->event().extension<edm4hep::MutableEventHeader>(false);
   if(meh) {
     header.setTimeStamp(meh->getTimeStamp());
+    header.setWeight(meh->getWeight());
 #if EDM4HEP_BUILD_VERSION >= EDM4HEP_VERSION(0, 99, 0)
     for (auto const& weight: meh->getWeights()) {
       header.addToWeights(weight);
     }
 #endif
   }
+#if EDM4HEP_BUILD_VERSION >= EDM4HEP_VERSION(0, 99, 0)
+  // if there is no input eventheader (e.g., HepMC3), store additional weights
+  else if ( parameters ) {
+    auto const& dblParameters = parameters->dblParameters();
+    auto weights = dblParameters.find("EventWeights");
+    if (weights != dblParameters.end() && weights->second.size() > 1) {
+      for (auto const& weight: weights->second) {
+        header.addToWeights(weight);
+      }
+      auto const& strParameters = parameters->strParameters();
+      auto names = strParameters.find("EventWeightNames");
+      if (m_eventWeightNames.empty() && names != strParameters.end() &&
+          names->second.size() == weights->second.size()) {
+        m_eventWeightNames = names->second;
+      }
+    }
+  }
+#endif
 
   m_frame.put(std::move(header_collection), "EventHeader");
 

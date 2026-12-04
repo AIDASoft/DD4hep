@@ -59,8 +59,10 @@ namespace dd4hep  {
         }
       }
 
-      if (const auto& weights = genEvent.weights(); !weights.empty()) {
-        m_dblValues["EventWeights"] = weights;
+      // With several inputs the weights and names of the first one providing weights are kept
+      const auto& weights = genEvent.weights();
+      if (weights.empty() || !m_dblValues.emplace("EventWeights", weights).second) {
+        return;
       }
       // Not using the GenEven::weight_names here because that checks for
       // emptyness and throws in that case. We don't care if we get an empty
