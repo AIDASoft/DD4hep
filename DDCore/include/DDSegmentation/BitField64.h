@@ -77,10 +77,10 @@ namespace dd4hep {
       CellID mask() const     { return _bv.mask() ; }
 
       /** Minimal value  */
-      int  minValue()  const  { return _bv.minValue();  }
+      FieldID minValue()  const  { return _bv.minValue();  }
 
       /** Maximal value  */
-      int  maxValue()  const  { return _bv.maxValue();  }
+      FieldID maxValue()  const  { return _bv.maxValue();  }
 
     } ;
     

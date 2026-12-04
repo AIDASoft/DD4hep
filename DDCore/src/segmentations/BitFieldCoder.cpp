@@ -12,6 +12,7 @@
 
 #include <cmath>
 #include <algorithm>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 
@@ -39,30 +40,25 @@ namespace dd4hep{
         throw( std::runtime_error( s.str() ) ) ;
       }
     
-      _mask = ( ( 0x0001LL << _width ) - 1 ) << _offset ;
-    
-    
+      const CellID lowBits = _width == 64 ? ~CellID(0) : ( CellID(1) << _width ) - 1 ;
+      _mask = lowBits << _offset ;
+
       // compute extreme values for later checks
       if( _isSigned ){
-      
-        _minVal =  ( 1LL << ( _width - 1 ) ) - ( 1LL << _width )  ;
-        _maxVal =  ( 1LL << ( _width - 1 ) ) - 1 ;
-      
+        _maxVal = FieldID( lowBits >> 1 ) ;
+        _minVal = -_maxVal - 1 ;
       } else {
-        _maxVal = 1LL << _width ;
+        // an unsigned 64 bit field can only be set up to the maximum of FieldID
+        _maxVal = _width == 64 ? std::numeric_limits<FieldID>::max() : FieldID( lowBits ) ;
       }
     }
   
     FieldID BitFieldElement::value(CellID id) const { 
-      if(  _isSigned   ) {
-        FieldID val = ( id & _mask ) >> _offset ;
-        if( ( val  & ( 1LL << ( _width - 1 ) ) ) != 0 ) { // negative value
-          val -= ( 1LL << _width );
-        }
-        return val ;
-      } else { 
-        return  ( id & _mask ) >> _offset ;
+      CellID val = ( id & _mask ) >> _offset ;
+      if( _isSigned && _width < 64 && ( ( val >> ( _width - 1 ) ) & 1 ) ) { // negative value
+        val |= ~CellID(0) << _width ;
       }
+      return FieldID( val ) ;
     }
 
     void BitFieldElement::set(CellID& field, FieldID in) const {
@@ -76,7 +72,7 @@ namespace dd4hep{
       }
     
       field &= ~_mask ;  // zero out the field's range
-      field |=  ( (  in  << _offset )  & _mask  ) ; 
+      field |=  ( ( CellID( in ) << _offset ) & _mask ) ;
     }
   
 
@@ -144,11 +140,7 @@ namespace dd4hep{
 
     void BitFieldCoder::addField( const std::string& name,  unsigned offset, int width ){
 
-      
-      _fields.emplace_back(name, offset, width);
-      BitFieldElement& bfv = _fields.back() ;
-
-      _map[ name ] = _fields.size()-1 ;
+      BitFieldElement bfv( name, offset, width ) ;
 
       if( _joined & bfv.mask()  ) {
       
@@ -161,6 +153,8 @@ namespace dd4hep{
       }
 
       _joined |= bfv.mask() ;
+      _map[ name ] = _fields.size() ;
+      _fields.push_back( std::move( bfv ) ) ;
 
     }
 

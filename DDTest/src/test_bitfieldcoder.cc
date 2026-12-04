@@ -63,6 +63,56 @@ int main(int /* argc */, char** /* argv */ ){
     test( bf2.get( field, bf2.index( "y")),    -16710 , " acces field value: y" );
 
 
+    auto throws = []( auto&& f ) {
+      try { f(); } catch( const std::runtime_error& ) { return true; }
+      return false;
+    };
+
+    // range of the fields
+    const BitFieldCoder bfr("u3:3,s3:-3,u32:32,u0:0");
+    const BitFieldCoder bf40("s40:-40");
+    test( bfr["u3"].minValue(),  FieldID(0), " min value: u3" );
+    test( bfr["u3"].maxValue(),  FieldID(7), " max value: u3" );
+    test( bfr["s3"].minValue(),  FieldID(-4), " min value: s3" );
+    test( bfr["s3"].maxValue(),  FieldID(3), " max value: s3" );
+    test( bfr["u32"].maxValue(), FieldID(0xffffffffLL), " max value: u32" );
+    test( bf40["s40"].minValue(), FieldID(-(1LL << 39)), " min value: s40" );
+    test( bf40["s40"].maxValue(), FieldID((1LL << 39) - 1), " max value: s40" );
+    test( bfr["u0"].maxValue(),  FieldID(0), " max value: u0" );
+
+    CellID cid = 0;
+    test( throws( [&] { bfr.set( cid, "u3", 8 ); } ), " u3 = 8 out of range" );
+    test( throws( [&] { bfr.set( cid, "s3", -5 ); } ), " s3 = -5 out of range" );
+    test( throws( [&] { bfr.set( cid, "u0", 1 ); } ), " u0 = 1 out of range" );
+    bfr.set( cid, "u3", 7 );
+    bfr.set( cid, "s3", -4 );
+    bfr.set( cid, "u32", 0xffffffffLL );
+    CellID cid40 = 0;
+    bf40.set( cid40, "s40", -(1LL << 39) );
+    test( bfr.get( cid, "u3" ),  FieldID(7), " acces field value: u3" );
+    test( bfr.get( cid, "s3" ),  FieldID(-4), " acces field value: s3" );
+    test( bfr.get( cid, "u32" ), FieldID(0xffffffffLL), " acces field value: u32" );
+    test( bf40.get( cid40, "s40" ), FieldID(-(1LL << 39)), " acces field value: s40" );
+
+    // fields using all 64 bits
+    const BitFieldCoder bfs64("a:-64");
+    test( bfs64.mask(), ~CellID(0), " mask of a:-64" );
+    cid = 0;
+    bfs64.set( cid, "a", -1 );
+    test( cid, ~CellID(0), " a:-64 = -1" );
+    test( bfs64.get( cid, "a" ), FieldID(-1), " acces field value: a:-64" );
+
+    const BitFieldCoder bfu64("a:64");
+    test( bfu64.mask(), ~CellID(0), " mask of a:64" );
+    cid = 0;
+    bfu64.set( cid, "a", 0x123456789abcdefLL );
+    test( bfu64.get( cid, "a" ), FieldID(0x123456789abcdefLL), " acces field value: a:64" );
+
+    // invalid descriptions
+    test( throws( [] { BitFieldCoder("a:65"); } ), " width too large" );
+    test( throws( [] { BitFieldCoder("a:4,b:2:4"); } ), " overlapping fields" );
+
+
     // --------------------------------------------------------------------
 
 

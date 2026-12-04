@@ -72,18 +72,18 @@ namespace dd4hep {
       CellID mask() const     { return _mask ; }
 
       /** Minimal value  */
-      int  minValue()  const  { return _minVal;  }
+      FieldID minValue()  const  { return _minVal;  }
 
       /** Maximal value  */
-      int  maxValue()  const  { return _maxVal;  }
+      FieldID maxValue()  const  { return _maxVal;  }
 
     protected:
   
       CellID _mask      {};
       unsigned _offset  {};
       unsigned _width   {};
-      int _minVal       {};
-      int _maxVal       {};
+      FieldID _minVal   {};
+      FieldID _maxVal   {};
       bool _isSigned    {};
       std::string _name;
     };
