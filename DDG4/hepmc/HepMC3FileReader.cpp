@@ -160,6 +160,8 @@ void HEPMC3FileReader::registerRunParameters() {
     if (!parameters) {
       parameters = new RunParameters();
       context()->run().addExtension<RunParameters>(parameters);
+      // HepMC3 has no run number, use the Geant4 run ID
+      parameters->setRunNumber(context()->run().run().GetRunID());
     }
     parameters->ingestParameters(*(m_reader->run_info()));
   } catch(std::exception &e) {
