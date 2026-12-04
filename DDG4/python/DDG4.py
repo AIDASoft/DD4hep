@@ -711,16 +711,19 @@ class Geant4:
 
     # Work down the collections if present
     if collections is not None:
+      default_type = sensitive_type
       for coll in collections:
-        params = {}
+        sensitive_type = default_type
+        params = dict(parameterDict)
         if isinstance(coll, tuple) or isinstance(coll, list):
           if len(coll) > 2:
             coll_nam = str(coll[0])
             sensitive_type = coll[1]
-            params = str(coll[2])
+            params = dict(coll[2])
           elif len(coll) > 1:
             coll_nam = str(coll[0])
             sensitive_type = coll[1]
+            params = {}
           else:
             coll_nam = str(coll[0])
         else:
