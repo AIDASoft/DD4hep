@@ -106,9 +106,12 @@ namespace dd4hep {
             _tgeoMgr->SetCurrentPoint( position[0] + MINSTEP * direction[0], 
                                        position[1] + MINSTEP * direction[1], 
                                        position[2] + MINSTEP * direction[2] );
-	    
-            length = _tgeoMgr->GetStep();
+            // locate the moved point, then step through the volume found there
+            node1  = _tgeoMgr->FindNode();
+            if( !node1 )
+              break;
             node2  = _tgeoMgr->FindNextBoundaryAndStep(500, 1) ;
+            length = _tgeoMgr->GetStep();
 	    
             position    = _tgeoMgr->GetCurrentPoint();
             previouspos = _tgeoMgr->GetLastPoint();
