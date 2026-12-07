@@ -30,7 +30,10 @@
 #include <DDG4/Geant4Random.h>
 
 // Geant4 include files
+#include <G4Exception.hh>
+#include <G4Event.hh>
 #include <G4Version.hh>
+#include <G4RunManager.hh>
 #include <G4UserRunAction.hh>
 #include <G4UserEventAction.hh>
 #include <G4UserTrackingAction.hh>
@@ -387,12 +390,20 @@ namespace dd4hep {
 
     /// Begin-of-event callback
     void Geant4UserEventAction::BeginOfEventAction(const G4Event* evt) {
+      if (evt->IsAborted()) {
+        std::cout << "Event is aborted, skipping end of Event Actions"  << std::endl;
+        return;
+      }
       kernel().executePhase("begin-event",(const void**)&evt);
       if ( m_sequence ) m_sequence->begin(evt); // Action not mandatory
     }
 
     /// End-of-event callback
     void Geant4UserEventAction::EndOfEventAction(const G4Event* evt) {
+      if (evt->IsAborted()) {
+        std::cout << "Event is aborted, skipping end of Event Actions"  << std::endl;
+        return;
+      }
       if ( m_sequence ) m_sequence->end(evt); // Action not mandatory
       kernel().executePhase("end-event",(const void**)&evt);
       destroyClientContext(evt);
@@ -402,7 +413,14 @@ namespace dd4hep {
     void Geant4UserGeneratorAction::GeneratePrimaries(G4Event* event) {
       createClientContext(event);
       if ( m_sequence )  {
+        try {
         (*m_sequence)(event);
+        } catch (std::exception &e) {
+          G4Exception("GeneratePrimaries", "ErrorCode00001", G4ExceptionSeverity::EventMustBeAborted, "Input File is Out of events, abort event");
+          event->SetEventAborted();
+          G4RunManager::GetRunManager()->AbortRun(true);
+          return;
+        }
         return;
       }
       throw std::runtime_error("GeneratePrimaries: Panic! No action sequencer defined. "

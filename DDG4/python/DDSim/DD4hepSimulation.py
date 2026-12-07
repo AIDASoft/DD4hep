@@ -517,6 +517,7 @@ class DD4hepSimulation(object):
     Future extensions may add master-specific configuration here.
     """
     logger.debug("Setting up master")
+    geant4.master().NumEvents = self.numberOfEvents
     return 1
 
   def run(self):

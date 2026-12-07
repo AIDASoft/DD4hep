@@ -189,7 +189,7 @@ int Geant4InputAction::readParticles(int evt_number,
   int evid = evt_number + m_firstEvent;
   int status = m_reader->moveToEvent(evid);
   if(status == Geant4EventReader::EVENT_READER_EOF ) {
-    long nEvents = context()->kernel().property("NumEvents").value<long>();
+    long nEvents = context()->kernel().master().property("NumEvents").value<long>();
     if(nEvents < 0) {
       //context()->kernel().runManager().AbortRun(true);
       throw DD4hep_End_Of_File();
@@ -210,7 +210,7 @@ int Geant4InputAction::readParticles(int evt_number,
   }
   status = m_reader->readParticles(evid, vertices, particles);
   if(status == Geant4EventReader::EVENT_READER_EOF ) {
-    long nEvents = context()->kernel().property("NumEvents").value<long>();
+    long nEvents = context()->kernel().master().property("NumEvents").value<long>();
     if(nEvents < 0) {
       //context()->kernel().runManager().AbortRun(true);
       throw DD4hep_End_Of_File();
