@@ -415,7 +415,7 @@ namespace dd4hep {
       if ( m_sequence )  {
         try {
         (*m_sequence)(event);
-        } catch (std::exception &e) {
+        } catch (DD4hep_End_Of_File&) {
           G4Exception("GeneratePrimaries", "ErrorCode00001", G4ExceptionSeverity::EventMustBeAborted, "Input File is Out of events, abort event");
           event->SetEventAborted();
           G4RunManager::GetRunManager()->AbortRun(true);
