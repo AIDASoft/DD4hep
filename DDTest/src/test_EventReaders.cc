@@ -23,7 +23,8 @@ public:
   std::string readerType;
   std::string inputFile;
   bool skipEOF; //LCIO skipNEvents does not signal end of file??
-  TestTuple( std::string const& rT, std::string const& iF, bool sEOF=false): readerType(rT), inputFile(iF), skipEOF(sEOF) {}
+  bool minusOne;  // Try what happens if we try to read event that are not in the file
+  TestTuple( std::string const& rT, std::string const& iF, bool sEOF=false, bool mO=false): readerType(rT), inputFile(iF), skipEOF(sEOF), minusOne(mO) {}
 };
 
 
@@ -48,6 +49,7 @@ int main(int argc, char** argv ){
   #endif
   #ifdef DD4HEP_USE_EDM4HEP
   tests.push_back( TestTuple( "EDM4hepFileReader", "ZH250_ISR.edm4hep.root", /*skipEOF= */ true) );
+  tests.push_back( TestTuple( "EDM4hepFileReader", "ZH250_ISR.edm4hep.root", /*skipEOF= */ true, true) );
   #endif
 
   try{
@@ -55,6 +57,7 @@ int main(int argc, char** argv ){
       std::string readerType = (*it).readerType;
       std::string fileName = (*it).inputFile;
       bool skipEOF =  (*it).skipEOF;
+      bool tryMinusOne = (*it).minusOne;
       //InputFiles are in DDTest/inputFiles, argument is cmake_source directory
       std::string inputFile = argv[1]+ std::string("/inputFiles/") + fileName;
       std::unique_ptr<dd4hep::sim::Geant4EventReader> thisReader(
@@ -82,6 +85,11 @@ int main(int argc, char** argv ){
         thisReader.reset(dd4hep::PluginService::Create<dd4hep::sim::Geant4EventReader*>(readerType, std::move(inputFile)));
         sc = thisReader->moveToEvent(1000000);
         test( sc != dd4hep::sim::Geant4EventReader::EVENT_READER_OK , readerType + std::string("EventReader False") );
+      }
+      if(tryMinusOne){
+        thisReader.reset(dd4hep::PluginService::Create<dd4hep::sim::Geant4EventReader*>(readerType, std::move(inputFile)));
+        sc = thisReader->readParticles(10,vertices,particles);
+        test( sc == dd4hep::sim::Geant4EventReader::EVENT_READER_EOF , readerType + std::string("EventReader not signalling EOF") );
       }
     }
   } catch( std::exception &e ){
