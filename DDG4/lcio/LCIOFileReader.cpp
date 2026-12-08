@@ -141,7 +141,13 @@ dd4hep::sim::LCIOFileReader::moveToEvent(int event_number) {
 Geant4EventReader::EventReaderStatus
 dd4hep::sim::LCIOFileReader::readParticleCollection(int /*event_number*/, LCIOEventReader::CollectionOwner& particles)  {
 
-  ::lcio::LCEvent* evt = m_reader->readNextEvent(); // simply read the events sequentially
+  ::lcio::LCEvent* evt = nullptr;
+  try {
+    evt = m_reader->readNextEvent(); // simply read the events sequentially
+  } catch(std::exception &e) {
+    //Just going to assume this is EOF
+    return EVENT_READER_EOF;
+  }
   ++m_currEvent ;
 
   if ( evt ) {
