@@ -1,3 +1,163 @@
+# v01-39
+
+* 2026-12-04 Juraj Smiesko ([PR#1743](https://github.com/aidasoft/dd4hep/pull/1743))
+  - HEPMC3FileReader: set the run number of the event parameters to the Geant4 run ID, as HepMC3 events have no run number. Before, the default -1 was written (`4294967295` in the EDM4hep `EventHeader`, `-1` in LCIO).
+  - Add the test `t_ddsim_hepmc_run_number` checking the run number of the HepMC3 input output.
+
+* 2026-12-03 Juraj Smiesko ([PR#1748](https://github.com/aidasoft/dd4hep/pull/1748))
+  - Geant4Output2EDM4hep: for HepMC3 input with more than one weight, fill `EventHeader.weights` and write the weight names to the file metadata (`EventWeightNames`).
+  - HEPMC3FileReader: with several HepMC3 inputs, keep the event weights and their names from the first input providing weights, instead of the last one.
+  - Add the test `t_ddsim_hepmc_event_weights` with a small HepMC3 input with three weights.
+
+* 2026-12-03 Juraj Smiesko ([PR#1742](https://github.com/aidasoft/dd4hep/pull/1742))
+  - Geant4Output2EDM4hep: set the event weight to 1 instead of 0 if the input provides none (e.g. particle gun).
+  - Add the test `t_ddsim_gun_default_event_weight` checking the event weight of the particle gun output.
+
+* 2026-12-01 Juan Miguel Carceller ([PR#1747](https://github.com/aidasoft/dd4hep/pull/1747))
+  - DDTest: use `${Python_EXECUTABLE}` instead of `${PYTHON_EXECUTABLE}`, which is never set, so the scripts were being run directly through their shebang. See for example #1743, where a non-executable script fails with `[permission denied]`.
+
+* 2026-12-01 Juraj Smiesko ([PR#1741](https://github.com/aidasoft/dd4hep/pull/1741))
+  - Geant4Output2EDM4hep: copy the `weight` of the input `EventHeader` (EDM4hep input) to the output `EventHeader`, it was always 0 before. The `weights` vector was already copied.
+  - Add the test `t_ddsimEDM4hepEventWeights` comparing the event weights of the input and output.
+
+* 2026-12-01 Andre Sailer ([PR#1734](https://github.com/aidasoft/dd4hep/pull/1734))
+  - MultiPoleField: init when adding to fields of the description, avoid runtime overhead, fixes regression of #1715
+
+* 2026-12-01 Giovanni Marchiori ([PR#1733](https://github.com/aidasoft/dd4hep/pull/1733))
+  - Geant4EventSeed: use a different seed for the generation of the primary particles than for the simulation of the event. The seed used for the simulation is unchanged. Fixes #1739.
+
+* 2026-11-19 Chris Burr ([PR#1730](https://github.com/aidasoft/dd4hep/pull/1730))
+  - OpticalSurfaceManager: register surfaces without a linear name search per surface.
+
+* 2026-11-19 Chris Burr ([PR#1729](https://github.com/aidasoft/dd4hep/pull/1729))
+  - Geant4VolumeManager: only build the debug strings of the volume scan when they are printed.
+
+* 2026-11-18 Andre Sailer ([PR#1728](https://github.com/aidasoft/dd4hep/pull/1728))
+  - CI: fix escaped quotemarks for ubuntu24, seems to come because cmake 4.4
+
+* 2026-11-18 Wouter Deconinck ([PR#1726](https://github.com/aidasoft/dd4hep/pull/1726))
+  - fix(DDG4): release phases to prevent dangling references
+
+* 2026-11-18 Wouter Deconinck ([PR#1724](https://github.com/aidasoft/dd4hep/pull/1724))
+  - fix(env): set LD_LIBRARY_PATH also on macOS
+
+* 2026-11-18 Andre Sailer ([PR#1717](https://github.com/aidasoft/dd4hep/pull/1717))
+  * Geant4InputHandling: Use start vertex of first primary particles as origin instead of "Vertex" position. We benefit of the reject / accept used also to identify particles passed to Geant4. Fixes issues for HepMC3 based files representing particle gun events.
+
+* 2026-11-17 Wouter Deconinck ([PR#1716](https://github.com/aidasoft/dd4hep/pull/1716))
+  - fix(DDG4): create sensitive detectors in reproducible order
+
+* 2026-11-17 Wouter Deconinck ([PR#1715](https://github.com/aidasoft/dd4hep/pull/1715))
+  - DDCore: use std::call_once for threadsafe MultipoleField initialization
+
+* 2026-11-13 Valentin Volkl ([PR#1721](https://github.com/aidasoft/dd4hep/pull/1721))
+  - Attempt to fix an OOM issue in github actions ci
+
+* 2026-11-13 Valentin Volkl ([PR#1720](https://github.com/aidasoft/dd4hep/pull/1720))
+  - Delete the geometry before exit in checkGeometry/checkOverlaps to fix a crash on MacOS
+
+* 2026-11-13 Wouter Deconinck ([PR#1719](https://github.com/aidasoft/dd4hep/pull/1719))
+  - fix(macOS): avoid /proc and use Mach kernel task_info
+
+* 2026-11-12 Wouter Deconinck ([PR#1718](https://github.com/aidasoft/dd4hep/pull/1718))
+  - fix(build): detect Apple (macOS-15) linker correctly
+
+* 2026-11-11 Chris Burr ([PR#1714](https://github.com/aidasoft/dd4hep/pull/1714))
+  - DD4hepConfig: look only for the Python interpreter when DD4hep was built without Geant4 (and not the development component)
+
+* 2026-11-06 Markus Frank ([PR#1713](https://github.com/aidasoft/dd4hep/pull/1713))
+  Followup of https://github.com/AIDASoft/DD4hep/pull/1712 . Ensure that the computations in DetElement::path()
+  and DetElement::placementPath() are thread-safe.
+
+* 2026-11-06 Dmitry Kalinkin ([PR#1709](https://github.com/aidasoft/dd4hep/pull/1709))
+  - Exceptions from `getRefChild` will no longer contain full constant listing in `e.what()` unless `DD4HEP_LIST_CHILDREN` is set.
+
+* 2026-11-06 Wouter Deconinck ([PR#1702](https://github.com/aidasoft/dd4hep/pull/1702))
+  - fix(Geant4ParticleHandler): avoid duplicate track-equivalents map at end of event
+
+* 2026-11-05 Giovanni Marchiori ([PR#1712](https://github.com/aidasoft/dd4hep/pull/1712))
+  - Make DetElement::nominal(), DetElement::survey() and VolumeManager::getVolumeManager() thread-safe
+
+* 2026-10-29 Markus Frank ([PR#1707](https://github.com/aidasoft/dd4hep/pull/1707))
+  - Add documentation for some sub-packages: DDCond, DDCAD
+  - Add plugin to create detector structure from pure geometry setups.
+    See examples/DDG3 for illustration
+  - Add example  examples/DDG3 to illustrate how to import geometries from olf Geant3 based simulation programs.
+
+* 2026-10-29 Juan Miguel Carceller ([PR#1705](https://github.com/aidasoft/dd4hep/pull/1705))
+  - Fix RICH validation macros when ROOT object auto-registration is disabled.
+
+* 2026-10-29 Joshua Beirer ([PR#1704](https://github.com/aidasoft/dd4hep/pull/1704))
+  - SurfaceManager: surfaces of nested detectors (e.g. the subdetectors of a `DD4hep_SubdetectorAssembly`) are no longer entered several times into the "world" and type maps.
+
+* 2026-10-29 Joshua Beirer ([PR#1703](https://github.com/aidasoft/dd4hep/pull/1703))
+  - DetectorTools: add `detail::tools::PlacementPathCache`. While it exists, the placement paths of all children of a DetElement are found in one walk of its volume tree instead of one search from the top per child. The paths are unchanged.
+  - SurfaceManager: build the surface maps inside a `PlacementPathCache`. For FCC-ee ALLEGRO_o1_v04 the first `map()` call goes from 350 s to 1.8 s.
+
+* 2026-10-28 Juan Miguel Carceller ([PR#1701](https://github.com/aidasoft/dd4hep/pull/1701))
+  - Add a CI workflow that builds DD4hep and k4geo main, then runs the k4geo tests against the new DD4hep installation to check changes downstream.
+
+* 2026-10-28 Andre Sailer ([PR#1700](https://github.com/aidasoft/dd4hep/pull/1700))
+  - Geant4Action: Find actions by name without splitting the name again. Fixes problems where the action name contains the `/` delimiter we use for splitting. Fixes #1693
+
+* 2026-10-28 Juan Miguel Carceller ([PR#1695](https://github.com/aidasoft/dd4hep/pull/1695))
+  - Fix concurrent DDDigi container combining crashes observed in LCG builds and correct duplicate-ID diagnostics.
+
+* 2026-10-23 Markus Frank ([PR#1706](https://github.com/aidasoft/dd4hep/pull/1706))
+  Volume divisions were not properly implemented. Volume and placement extensions were not assigned properly.
+  This led to null-pointer exceptions when traversing the volume hierarchy.
+  This fix supposedly assigns the TGeoExtension objects when a dd4hep volume is divided and when a divide 
+  volume is placed into a parent.
+
+* 2026-10-14 Giovanni Marchiori ([PR#1699](https://github.com/aidasoft/dd4hep/pull/1699))
+  - DDRec: Allow using cylindrical surfaces for calo barrel and calo endcap surface plugins
+
+* 2026-10-14 Juan Miguel Carceller ([PR#1698](https://github.com/aidasoft/dd4hep/pull/1698))
+  - DDRec: `Surface::getLines(nMax)` now passes `nMax` to `VolSurface::getLines`, so that custom surface implementations receive the requested number of lines instead of always the default (100)
+
+* 2026-10-14 Tova Holmes ([PR#1690](https://github.com/aidasoft/dd4hep/pull/1690))
+  - Geant4Sensitive: new virtual callback `processRejected(step, history)` (default: no-op), invoked by
+    Geant4SensDetActionSequence for every step inside a sensitive volume that the filters reject, at both the
+    sequence level and the per-action level. Geant4SensDet applies the sequence filters inside `ProcessHits()`
+    instead of through the `G4VSDFilter::Accept()` hook so that rejected steps can still be forwarded.
+  - Geant4TrackerWeightedAction: implements `processRejected()`. A rejected step never opens a hit and its deposit
+    is never accumulated, but if a hit of the same track is pending and the step leaves the sensitive volume (or
+    the track dies), the pending hit is closed. This fixes hits merged across two sensor crossings when the exit
+    step of a crossing is below the per-step energy cut (ddsim default: 1 keV): the pending hit stayed open and
+    absorbed the track's next accepted step, possibly in another placement of the same volume. Fixes #1568
+
+* 2026-10-13 Andre Sailer ([PR#1697](https://github.com/aidasoft/dd4hep/pull/1697))
+  - CI: remove outdated things from gitlabCI config
+
+* 2026-10-13 Juan Miguel Carceller ([PR#1696](https://github.com/aidasoft/dd4hep/pull/1696))
+  - CMake: Use CTest fixtures for generated test data in DDSim and the examples. Selecting a consumer automatically includes its producers, and failed setup skips consumers instead of producing secondary missing-file errors.
+  - CMake: Use a fixture for DDDB extraction and cleanup, and allow cleanup when the database is absent.
+
+* 2026-10-09 Andre Sailer ([PR#1694](https://github.com/aidasoft/dd4hep/pull/1694))
+  - CMake: Require Boost 1.70 and always use CONFIG in DD4hepConfig.cmake for Boost. To silence warning about CMP0167 in downstream projects.
+
+* 2026-10-08 Joshua Beirer ([PR#1691](https://github.com/aidasoft/dd4hep/pull/1691))
+  -  HepMC3EventReader: apply the length unit to the primary vertex position
+
+* 2026-10-07 Andre Sailer ([PR#1678](https://github.com/aidasoft/dd4hep/pull/1678))
+  - DDSim: OutputConfig: fix example for multi-threaded running for user output plugin.
+  - Geant4EventAction: throw an exception when shared actions are used in single-threaded mode to prevent silent wrong behavior. Fixes #1677
+
+* 2026-10-06 Juan Miguel Carceller ([PR#1687](https://github.com/aidasoft/dd4hep/pull/1687))
+  - CMake: Remove filesystem detection logic and require GCC 9.1+
+
+* 2026-10-05 Andre Sailer ([PR#1688](https://github.com/aidasoft/dd4hep/pull/1688))
+  - Test: TestSteppingAction: don't suspend tracks that are already dead leads to G4Exception when tracks are restarted since Geant4 11.4.3
+
+* 2026-10-05 Juan Miguel Carceller ([PR#1686](https://github.com/aidasoft/dd4hep/pull/1686))
+  - Remove unused variable `s_exit_handler_active`
+
+* 2026-09-21 Juan Miguel Carceller ([PR#1681](https://github.com/aidasoft/dd4hep/pull/1681))
+  - Remove the CSG-dependent CAD export path because ROOT's RCsg library is now private.
+
+* 2026-09-21 Juan Miguel Carceller ([PR#1680](https://github.com/aidasoft/dd4hep/pull/1680))
+  - Replace direct inclusions of the deprecated `RVersion.h` with `ROOT/RVersion.hxx` in DDCore and the ROOT macro example
+
 # v01-38
 
 * 2026-09-15 neskongarr ([PR#1666](https://github.com/aidasoft/dd4hep/pull/1666))
