@@ -391,7 +391,7 @@ namespace dd4hep {
     /// Begin-of-event callback
     void Geant4UserEventAction::BeginOfEventAction(const G4Event* evt) {
       if (evt->IsAborted()) {
-        std::cout << "Event is aborted, skipping end of Event Actions"  << std::endl;
+        printout(DEBUG,"BeginOfEventAction","Event was aborted, skipping.");
         return;
       }
       kernel().executePhase("begin-event",(const void**)&evt);
@@ -401,7 +401,7 @@ namespace dd4hep {
     /// End-of-event callback
     void Geant4UserEventAction::EndOfEventAction(const G4Event* evt) {
       if (evt->IsAborted()) {
-        std::cout << "Event is aborted, skipping end of Event Actions"  << std::endl;
+        printout(DEBUG,"EndOfEventAction","Event was aborted, skipping.");
         return;
       }
       if ( m_sequence ) m_sequence->end(evt); // Action not mandatory
