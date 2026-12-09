@@ -591,7 +591,7 @@ if (DD4HEP_USE_GEANT4)
       REGEX_FAIL "Exception;EXCEPTION;ERROR;Error" )
   endforeach(script)
   #
-  # Action parameters for readouts with named collections (Geant4.setupDetector)
+  # Action parameters for readouts with multiple hits collections (Geant4.setupDetector)
   dd4hep_add_test_reg( ClientTests_sim_geant4_MultiCollectionsParameters
     COMMAND    "${CMAKE_INSTALL_PREFIX}/bin/run_test_ClientTests.sh"
     EXEC_ARGS  ${Python_EXECUTABLE} ${ClientTestsEx_INSTALL}/scripts/MultiCollectionsParameters.py

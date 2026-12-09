@@ -10,7 +10,7 @@
 # ==========================================================================
 """
 
-   Test of Geant4.setupDetector for a readout with named collections:
+   Test of Geant4.setupDetector for a readout with multiple hits collections:
    - the parameters of the action apply to the collections without their own action type,
    - a collection with its own action type gets its own parameters (or none).
 
