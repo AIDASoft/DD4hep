@@ -65,7 +65,7 @@ namespace dd4hep {
      *  \param bool IncludeComponents
      *   - Write the CalibInvisible, CalibEscaped and CalibEM collections (default: true)
      *  \param bool IncludePrompt
-     *   - Write the prompt copies of the calibration collections (default: true)
+     *   - Write the prompt copies of the calibration collections (default: false)
      *  \param double PromptWindowMin, PromptWindowMax
      *   - Prompt time window in ns (default: -0.5, 1.0)
      *  \param bool PromptCorrectForPropagation
@@ -92,7 +92,7 @@ namespace dd4hep {
 
       bool        apply_birks        { true };
       bool        include_components { true };
-      bool        include_prompt     { true };
+      bool        include_prompt     { false };
       double      prompt_min         { -0.5 };
       double      prompt_max         {  1.0 };
       bool        prompt_tof         { true };

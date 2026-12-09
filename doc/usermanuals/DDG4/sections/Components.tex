@@ -708,15 +708,15 @@ Basics: & \\
 \bold{Class name}      & \tts{Geant4SensitiveAction<Geant4CalibrationCalorimeter>}  \\
 \bold{File name}       & \tts{DDG4/plugins/Geant4CalibrationCalorimeterSD.cpp}     \\
 \bold{Hit collection}  & \tts{<coll>}, \tts{<coll>Calib}, \tts{<coll>CalibInvisible},
-                         \tts{<coll>CalibEscaped}, \tts{<coll>CalibEM}, and the same
-                         with the suffix \tts{Prompt}                              \\
+                         \tts{<coll>CalibEscaped}, \tts{<coll>CalibEM}, and optionally
+                         the same with the suffix \tts{Prompt}                     \\
 \bold{Hit class}       & \tts{Geant4Calorimeter::Hit}                \\
 \bold{File name}       & \tts{DDG4/include/Geant4Data.h}             \\
 \hline
 \bold{Component Properties:}   &                                     \\
 \bold{ApplyBirksLaw}           & Apply Birks' law to the standard hits   \\
 \bold{IncludeComponents}       & Write the invisible, escaped and EM collections \\
-\bold{IncludePrompt}           & Write the prompt collections            \\
+\bold{IncludePrompt}           & Write the prompt collections (default: off) \\
 \bold{PromptWindowMin/Max}     & Prompt time window in ns                \\
 \bold{PromptCorrectForPropagation} & Subtract the time of flight to the cell \\
 \bold{CalibContributions}      & MC contributions: \tts{none}, \tts{track} or \tts{step} \\

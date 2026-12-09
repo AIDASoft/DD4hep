@@ -48,7 +48,8 @@ def run():
   if not isinstance(acts, list):
     acts = [acts]
   for act in acts:
-    # Keep the step contributions to check the prompt hits
+    # Write the prompt hits and keep the step contributions to check them
+    act.IncludePrompt = True
     act.CalibContributions = 'step'
     act.PassiveVolumes = args.passive or ''
   readout = geant4.description.sensitiveDetector(str(args.detector)).readout().name()
