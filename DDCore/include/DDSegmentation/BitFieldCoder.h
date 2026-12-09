@@ -42,31 +42,31 @@ namespace dd4hep {
       BitFieldElement( const std::string& name, unsigned offset, int signedWidth ) ; 
 
       /// calculate this field's value given an external 64 bit bitmap 
-      [[nodiscard]] FieldID value(CellID bitfield) const noexcept ;
+      FieldID value(CellID bitfield) const noexcept ;
 
       // assign the given value to the bit field
       void set(CellID& bitfield, FieldID value) const ;
 
       /** The field's name */
-      [[nodiscard]] const std::string& name() const noexcept { return _name ; }
+      const std::string& name() const noexcept { return _name ; }
 
       /** The field's offset */
-      [[nodiscard]] unsigned offset() const noexcept { return _offset ; }
+      unsigned offset() const noexcept { return _offset ; }
 
       /** The field's width */
-      [[nodiscard]] unsigned width() const noexcept  { return _width ; }
+      unsigned width() const noexcept  { return _width ; }
 
       /** True if field is interpreted as signed */
-      [[nodiscard]] bool isSigned() const noexcept   { return _isSigned ; }
+      bool isSigned() const noexcept   { return _isSigned ; }
 
       /** The field's mask */
-      [[nodiscard]] CellID mask() const noexcept     { return _mask ; }
+      CellID mask() const noexcept     { return _mask ; }
 
       /** Minimal value  */
-      [[nodiscard]] FieldID minValue() const noexcept  { return _minVal;  }
+      FieldID minValue() const noexcept  { return _minVal;  }
 
       /** Maximal value  */
-      [[nodiscard]] FieldID maxValue() const noexcept  { return _maxVal;  }
+      FieldID maxValue() const noexcept  { return _maxVal;  }
 
     protected:
   
@@ -129,27 +129,27 @@ namespace dd4hep {
 
       /** return a new 64bit value given as high and low 32bit words.
        */
-      [[nodiscard]] static constexpr CellID toLong(unsigned low_Word, unsigned high_Word ) noexcept {
+      static constexpr CellID toLong(unsigned low_Word, unsigned high_Word ) noexcept {
         return (  ( low_Word & 0xffffffffULL ) |  ( ( high_Word & 0xffffffffULL ) << 32 ) ) ; 
       }
     
       /** The low  word, bits 0-31
        */
-      [[nodiscard]] static constexpr unsigned lowWord(CellID bitfield) noexcept  { return unsigned( bitfield &  0xffffFFFFUL ); } 
+      static constexpr unsigned lowWord(CellID bitfield) noexcept  { return unsigned( bitfield &  0xffffFFFFUL ); } 
 
       /** The high  word, bits 32-63
        */
-      [[nodiscard]] static constexpr unsigned highWord(CellID bitfield) noexcept { return unsigned( bitfield >> 32); }
+      static constexpr unsigned highWord(CellID bitfield) noexcept { return unsigned( bitfield >> 32); }
 
       /** get value of sub-field specified by index 
        */
-      [[nodiscard]] FieldID get(CellID bitfield, size_t idx) const { 
+      FieldID get(CellID bitfield, size_t idx) const { 
         return _fields.at(idx).value( bitfield )  ;
       }
     
       /** Access to field through name .
        */
-      [[nodiscard]] FieldID get(CellID bitfield, std::string_view name) const {
+      FieldID get(CellID bitfield, std::string_view name) const {
         return _fields[ index( name ) ].value( bitfield ) ;
       }
 
@@ -167,14 +167,14 @@ namespace dd4hep {
 
       /** Highest bit used in fields [0-63]
        */
-      [[nodiscard]] unsigned highestBit() const noexcept ;
+      unsigned highestBit() const noexcept ;
 
       /** Number of values */
-      [[nodiscard]] size_t size() const noexcept { return _fields.size() ; }
+      size_t size() const noexcept { return _fields.size() ; }
 
       /** Index for field named 'name' 
        */
-      [[nodiscard]] size_t index( std::string_view name ) const ;
+      size_t index( std::string_view name ) const ;
 
       /** Const Access to field through name .
        */
@@ -190,18 +190,18 @@ namespace dd4hep {
 
       /** Return a valid description string of all fields
        */
-      [[nodiscard]] std::string fieldDescription() const ;
+      std::string fieldDescription() const ;
 
       /** Return a string with a comma separated list of the current sub field values 
        */
-      [[nodiscard]] std::string valueString(CellID bitfield) const ;
+      std::string valueString(CellID bitfield) const ;
 
-      [[nodiscard]] const std::vector<BitFieldElement>& fields() const noexcept {
+      const std::vector<BitFieldElement>& fields() const noexcept {
         return _fields;
       }
     
       /** the mask of all the bits used in the description */
-      [[nodiscard]] CellID mask() const noexcept { return _joined ; }
+      CellID mask() const noexcept { return _joined ; }
 
     protected:
 
