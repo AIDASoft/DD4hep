@@ -11,6 +11,7 @@ produce identical physics results by comparing:
 """
 
 import argparse
+import re
 import sys
 
 try:
@@ -18,6 +19,11 @@ try:
 except ImportError:
     print("ERROR: ROOT/PyROOT not available")
     sys.exit(1)
+
+try:
+    from podio.reading import get_reader
+except ImportError:
+    get_reader = None
 
 # Load the DDG4 dictionary so ROOT can read DD4hep-native output files.
 # This is a no-op when only EDM4hep output is used.
@@ -91,6 +97,109 @@ def _get_event_id(tree, entry_idx):
     except Exception:
         pass
     return None
+
+
+def compare_elements(elem1, elem2, tolerance, desc):
+    """Compare the common properties of two hits or particles. Returns True if they match."""
+    match = True
+
+    # Compare common EDM4hep properties
+    # Check for position (SimTrackerHit, CalorimeterHit, etc.)
+    if hasattr(elem1, 'getPosition'):
+        pos1 = elem1.getPosition()
+        pos2 = elem2.getPosition()
+        if not compare_vectors(pos1, pos2, tolerance, f"{desc} position"):
+            match = False
+    elif hasattr(elem1, 'position'):
+        pos1 = elem1.position
+        pos2 = elem2.position
+        if not compare_vectors(pos1, pos2, tolerance, f"{desc} position"):
+            match = False
+
+    # Check for energy/EDep
+    if hasattr(elem1, 'getEDep'):
+        e1 = elem1.getEDep()
+        e2 = elem2.getEDep()
+        if abs(e1 - e2) > tolerance:
+            print(f"{desc} EDep: {e1} != {e2}")
+            match = False
+    elif hasattr(elem1, 'EDep'):
+        if abs(elem1.EDep - elem2.EDep) > tolerance:
+            print(f"{desc} EDep: {elem1.EDep} != {elem2.EDep}")
+            match = False
+    elif hasattr(elem1, 'energyDeposit'):
+        if abs(elem1.energyDeposit - elem2.energyDeposit) > tolerance:
+            print(f"{desc} energyDeposit: "
+                  f"{elem1.energyDeposit} != {elem2.energyDeposit}")
+            match = False
+    elif hasattr(elem1, 'getEnergy'):
+        e1 = elem1.getEnergy()
+        e2 = elem2.getEnergy()
+        if abs(e1 - e2) > tolerance:
+            print(f"{desc} Energy: {e1} != {e2}")
+            match = False
+    elif hasattr(elem1, 'energy'):
+        if abs(elem1.energy - elem2.energy) > tolerance:
+            print(f"{desc} energy: {elem1.energy} != {elem2.energy}")
+            match = False
+
+    # Check for momentum (MCParticle)
+    if hasattr(elem1, 'getMomentum'):
+        mom1 = elem1.getMomentum()
+        mom2 = elem2.getMomentum()
+        if not compare_vectors(mom1, mom2, tolerance, f"{desc} momentum"):
+            match = False
+    elif hasattr(elem1, 'momentum'):
+        if not compare_vectors(elem1.momentum, elem2.momentum, tolerance, f"{desc} momentum"):
+            match = False
+
+    # Check for vertex (MCParticle)
+    if hasattr(elem1, 'getVertex'):
+        vtx1 = elem1.getVertex()
+        vtx2 = elem2.getVertex()
+        if not compare_vectors(vtx1, vtx2, tolerance, f"{desc} vertex"):
+            match = False
+    elif hasattr(elem1, 'vertex'):
+        if not compare_vectors(elem1.vertex, elem2.vertex, tolerance, f"{desc} vertex"):
+            match = False
+
+    # Check for time
+    if hasattr(elem1, 'getTime'):
+        t1_val = elem1.getTime()
+        t2_val = elem2.getTime()
+        if abs(t1_val - t2_val) > tolerance:
+            print(f"{desc} time: {t1_val} != {t2_val}")
+            match = False
+    elif hasattr(elem1, 'time'):
+        if abs(elem1.time - elem2.time) > tolerance:
+            print(f"{desc} time: {elem1.time} != {elem2.time}")
+            match = False
+
+    # Check for PDG (MCParticle)
+    if hasattr(elem1, 'getPDG'):
+        pdg1 = elem1.getPDG()
+        pdg2 = elem2.getPDG()
+        if pdg1 != pdg2:
+            print(f"{desc} PDG: {pdg1} != {pdg2}")
+            match = False
+    elif hasattr(elem1, 'PDG'):
+        if elem1.PDG != elem2.PDG:
+            print(f"{desc} PDG: {elem1.PDG} != {elem2.PDG}")
+            match = False
+
+    # Check for cellID (tracker/calo hits)
+    if hasattr(elem1, 'getCellID'):
+        cell1 = elem1.getCellID()
+        cell2 = elem2.getCellID()
+        if cell1 != cell2:
+            print(f"{desc} cellID: {cell1} != {cell2}")
+            match = False
+    elif hasattr(elem1, 'cellID'):
+        if elem1.cellID != elem2.cellID:
+            print(f"{desc} cellID: {elem1.cellID} != {elem2.cellID}")
+            match = False
+
+    return match
 
 
 def compare_hit_collections(f1, f2, tolerance=1e-9, tree_name='EVENT'):
@@ -232,110 +341,8 @@ def compare_hit_collections(f1, f2, tolerance=1e-9, tree_name='EVENT'):
 
                 # Compare collection elements
                 for j in range(size1):
-                    elem1 = coll1[j]
-                    elem2 = coll2[j]
                     total_elements += 1
-                    elem_mismatch = False
-
-                    # Compare common EDM4hep properties
-                    # Check for position (SimTrackerHit, CalorimeterHit, etc.)
-                    if hasattr(elem1, 'getPosition'):
-                        pos1 = elem1.getPosition()
-                        pos2 = elem2.getPosition()
-                        if not compare_vectors(pos1, pos2, tolerance, f"Event {event_id}, {branch_name}[{j}] position"):
-                            elem_mismatch = True
-                    elif hasattr(elem1, 'position'):
-                        pos1 = elem1.position
-                        pos2 = elem2.position
-                        if not compare_vectors(pos1, pos2, tolerance, f"Event {event_id}, {branch_name}[{j}] position"):
-                            elem_mismatch = True
-
-                    # Check for energy/EDep
-                    if hasattr(elem1, 'getEDep'):
-                        e1 = elem1.getEDep()
-                        e2 = elem2.getEDep()
-                        if abs(e1 - e2) > tolerance:
-                            print(f"Event {event_id}, {branch_name}[{j}] EDep: {e1} != {e2}")
-                            elem_mismatch = True
-                    elif hasattr(elem1, 'EDep'):
-                        if abs(elem1.EDep - elem2.EDep) > tolerance:
-                            print(f"Event {event_id}, {branch_name}[{j}] EDep: {elem1.EDep} != {elem2.EDep}")
-                            elem_mismatch = True
-                    elif hasattr(elem1, 'energyDeposit'):
-                        if abs(elem1.energyDeposit - elem2.energyDeposit) > tolerance:
-                            print(f"Event {event_id}, {branch_name}[{j}] energyDeposit: "
-                                  f"{elem1.energyDeposit} != {elem2.energyDeposit}")
-                            elem_mismatch = True
-                    elif hasattr(elem1, 'getEnergy'):
-                        e1 = elem1.getEnergy()
-                        e2 = elem2.getEnergy()
-                        if abs(e1 - e2) > tolerance:
-                            print(f"Event {event_id}, {branch_name}[{j}] Energy: {e1} != {e2}")
-                            elem_mismatch = True
-                    elif hasattr(elem1, 'energy'):
-                        if abs(elem1.energy - elem2.energy) > tolerance:
-                            print(f"Event {event_id}, {branch_name}[{j}] energy: {elem1.energy} != {elem2.energy}")
-                            elem_mismatch = True
-
-                    # Check for momentum (MCParticle)
-                    if hasattr(elem1, 'getMomentum'):
-                        mom1 = elem1.getMomentum()
-                        mom2 = elem2.getMomentum()
-                        if not compare_vectors(mom1, mom2, tolerance, f"Event {event_id}, {branch_name}[{j}] momentum"):
-                            elem_mismatch = True
-                    elif hasattr(elem1, 'momentum'):
-                        desc = f"Event {event_id}, {branch_name}[{j}] momentum"
-                        if not compare_vectors(elem1.momentum, elem2.momentum, tolerance, desc):
-                            elem_mismatch = True
-
-                    # Check for vertex (MCParticle)
-                    if hasattr(elem1, 'getVertex'):
-                        vtx1 = elem1.getVertex()
-                        vtx2 = elem2.getVertex()
-                        if not compare_vectors(vtx1, vtx2, tolerance, f"Event {event_id}, {branch_name}[{j}] vertex"):
-                            elem_mismatch = True
-                    elif hasattr(elem1, 'vertex'):
-                        desc = f"Event {event_id}, {branch_name}[{j}] vertex"
-                        if not compare_vectors(elem1.vertex, elem2.vertex, tolerance, desc):
-                            elem_mismatch = True
-
-                    # Check for time
-                    if hasattr(elem1, 'getTime'):
-                        t1_val = elem1.getTime()
-                        t2_val = elem2.getTime()
-                        if abs(t1_val - t2_val) > tolerance:
-                            print(f"Event {event_id}, {branch_name}[{j}] time: {t1_val} != {t2_val}")
-                            elem_mismatch = True
-                    elif hasattr(elem1, 'time'):
-                        if abs(elem1.time - elem2.time) > tolerance:
-                            print(f"Event {event_id}, {branch_name}[{j}] time: {elem1.time} != {elem2.time}")
-                            elem_mismatch = True
-
-                    # Check for PDG (MCParticle)
-                    if hasattr(elem1, 'getPDG'):
-                        pdg1 = elem1.getPDG()
-                        pdg2 = elem2.getPDG()
-                        if pdg1 != pdg2:
-                            print(f"Event {event_id}, {branch_name}[{j}] PDG: {pdg1} != {pdg2}")
-                            elem_mismatch = True
-                    elif hasattr(elem1, 'PDG'):
-                        if elem1.PDG != elem2.PDG:
-                            print(f"Event {event_id}, {branch_name}[{j}] PDG: {elem1.PDG} != {elem2.PDG}")
-                            elem_mismatch = True
-
-                    # Check for cellID (tracker/calo hits)
-                    if hasattr(elem1, 'getCellID'):
-                        cell1 = elem1.getCellID()
-                        cell2 = elem2.getCellID()
-                        if cell1 != cell2:
-                            print(f"Event {event_id}, {branch_name}[{j}] cellID: {cell1} != {cell2}")
-                            elem_mismatch = True
-                    elif hasattr(elem1, 'cellID'):
-                        if elem1.cellID != elem2.cellID:
-                            print(f"Event {event_id}, {branch_name}[{j}] cellID: {elem1.cellID} != {elem2.cellID}")
-                            elem_mismatch = True
-
-                    if elem_mismatch:
+                    if not compare_elements(coll1[j], coll2[j], tolerance, f"Event {event_id}, {branch_name}[{j}]"):
                         mismatches += 1
 
             except Exception as e:
@@ -355,85 +362,171 @@ def compare_hit_collections(f1, f2, tolerance=1e-9, tree_name='EVENT'):
     return True
 
 
-def compare_tree_contents(tree1, tree2, tree_name="tree"):
-    """Compares entries and branches of two TTrees using pure PyROOT."""
-    n_entries1 = tree1.GetEntries()
-    n_entries2 = tree2.GetEntries()
+def is_podio_file(tfile):
+    """Whether the file was written by podio (e.g. EDM4hep output), independently of TTree or RNTuple."""
+    return bool(tfile.GetKey("podio_metadata"))
 
-    if n_entries1 != n_entries2:
-        print(f"[{tree_name}] Entry count mismatch: {n_entries1} vs {n_entries2}")
+
+def _podio_event_number(frame):
+    """Get the event number from the EventHeader of a podio frame. Returns None if not available."""
+    if "EventHeader" not in frame.getAvailableCollections():
+        return None
+    headers = frame.get("EventHeader")
+    if headers.size() == 0:
+        return None
+    return headers[0].getEventNumber()
+
+
+def compare_podio_events(reader1, reader2, file1, file2, tolerance=1e-9):
+    """Compare the collections in the events of two podio files."""
+    events1 = reader1.get("events")
+    events2 = reader2.get("events")
+
+    n_entries = len(events1)
+    if n_entries != len(events2):
+        print(f"ERROR: Different number of events: {n_entries} vs {len(events2)}")
         return False
 
-    branches1 = {b.GetName() for b in tree1.GetListOfBranches()}
-    branches2 = {b.GetName() for b in tree2.GetListOfBranches()}
+    print(f"Comparing {file1} vs {file2}")
+    print(f"Category: events, Entries: {n_entries}")
 
-    if branches1 != branches2:
-        print(f"[{tree_name}] Branch set mismatch:")
-        print(f"  Only in file 1: {branches1 - branches2}")
-        print(f"  Only in file 2: {branches2 - branches1}")
+    # Build event ID index for file2 to handle out-of-order events in MT mode.
+    print("Building event ID index for file2...")
+    event_id_map = {}
+    for i in range(n_entries):
+        frame2 = events2[i]
+        eid = _podio_event_number(frame2)
+        if eid is not None:
+            event_id_map[eid] = i
+
+    use_event_id_matching = len(event_id_map) == n_entries
+    if use_event_id_matching:
+        print(f"Using event ID matching ({len(event_id_map)} events indexed)")
+    else:
+        print("WARNING: Could not build event ID index, using sequential comparison")
+        print("This may fail if events are in different orders!")
+
+    mismatches = 0
+    total_comparisons = 0
+    total_elements = 0
+    collection_types = set()
+    skip_collections = {'EventHeader'}
+
+    for i in range(n_entries):
+        # The frames own the collections, so they have to be kept alive while comparing
+        frame1 = events1[i]
+        event_id = i
+
+        if use_event_id_matching:
+            eid1 = _podio_event_number(frame1)
+            if eid1 is None:
+                print(f"ERROR: Could not get event ID from entry {i} in file1")
+                mismatches += 1
+                continue
+            if eid1 not in event_id_map:
+                print(f"ERROR: Event ID {eid1} from file1 not found in file2")
+                mismatches += 1
+                continue
+            event_id = eid1
+            frame2 = events2[event_id_map[eid1]]
+        else:
+            frame2 = events2[i]
+
+        collections1 = set(frame1.getAvailableCollections())
+        collections2 = set(frame2.getAvailableCollections())
+        if collections1 != collections2:
+            print(f"Event {event_id}: different collections")
+            print(f"  Only in file1: {collections1 - collections2}")
+            print(f"  Only in file2: {collections2 - collections1}")
+            mismatches += 1
+
+        for name in sorted((collections1 & collections2) - skip_collections):
+            coll1 = frame1.get(name)
+            coll2 = frame2.get(name)
+
+            size1 = coll1.size()
+            size2 = coll2.size()
+            if size1 != size2:
+                print(f"Event {event_id}, {name}: size mismatch {size1} != {size2}")
+                mismatches += 1
+                continue
+
+            total_comparisons += 1
+            collection_types.add(name)
+
+            for j in range(size1):
+                total_elements += 1
+                if not compare_elements(coll1[j], coll2[j], tolerance, f"Event {event_id}, {name}[{j}]"):
+                    mismatches += 1
+
+    print(f"Performed {total_comparisons} comparisons on {total_elements} elements")
+    print(f"Collections compared: {', '.join(sorted(collection_types))}")
+
+    if mismatches > 0:
+        print(f"FAILURE: {mismatches} mismatches found")
         return False
 
-    is_identical = True
-
-    for entry_idx in range(n_entries1):
-        tree1.GetEntry(entry_idx)
-        tree2.GetEntry(entry_idx)
-
-        for b_name in branches1:
-            leaf1 = tree1.GetLeaf(b_name)
-            leaf2 = tree2.GetLeaf(b_name)
-
-            # Compare scalar/primitive leaf values
-            if leaf1 and leaf2 and leaf1.GetTypeName() != "string":
-                n1, n2 = leaf1.GetLen(), leaf2.GetLen()
-                if n1 != n2:
-                    print(f"[{tree_name}] Entry {entry_idx}, branch '{b_name}' array length mismatch: {n1} vs {n2}")
-                    is_identical = False
-                    continue
-
-                for i in range(n1):
-                    if leaf1.GetValue(i) != leaf2.GetValue(i):
-                        print(f"[{tree_name}] Entry {entry_idx}, branch '{b_name}' mismatch at index {i}: "
-                              f"{leaf1.GetValue(i)} vs {leaf2.GetValue(i)}"
-                              )
-                        is_identical = False
-                        break
-            else:
-                # Compare STL objects, vectors, or strings via PyROOT attribute access
-                val1 = getattr(tree1, b_name, None)
-                val2 = getattr(tree2, b_name, None)
-                if val1 != val2:
-                    print(f"[{tree_name}] Entry {entry_idx}, branch '{b_name}' value mismatch")
-                    is_identical = False
-
-    return is_identical
+    print("SUCCESS: Files are equivalent within tolerance")
+    return True
 
 
-def compare_root_metadata_and_runs(f1, f2):
-    """Compares 'metadata' and 'runs' trees using pure PyROOT.
+# Parameters that are expected to differ between two simulation runs
+IGNORED_PARAMETERS = {"CommandLine", "DateUTC", "_argv", "numberOfThreads", "outputFile"}
+
+# Representation of python objects (contains a memory address), optionally as an entry of a dict
+_PY_OBJECT_RE = re.compile(r"(, )?('\w+': )?<[^<>]* object at 0x[0-9a-f]+>")
+
+
+def _normalize(value):
+    """Remove the representations of python objects, which differ between runs"""
+    return _PY_OBJECT_RE.sub("", value) if isinstance(value, str) else value
+
+
+def _podio_parameters(frame):
+    """Get all the parameters of a frame as a dict {(name, type): value}."""
+    return {(name, par_type): frame.get_parameter(name, as_type=par_type)
+            for name in frame.parameters if name not in IGNORED_PARAMETERS
+            for par_type in frame.get_param_info(name)}
+
+
+def compare_podio_metadata_and_runs(reader1, reader2):
+    """Compare the parameters stored in the 'metadata' and 'runs' categories of two podio files.
 
     Returns True if identical, False otherwise.
     """
-
     is_identical = True
-    target_trees = ["metadata", "runs"]
 
-    for tname in target_trees:
-        t1 = f1.Get(tname)
-        t2 = f2.Get(tname)
-
-        if not t1 and not t2:
+    for category in ("metadata", "runs"):
+        in1 = category in reader1.categories
+        in2 = category in reader2.categories
+        if not in1 and not in2:
             continue
-
-        if (t1 and not t2) or (not t1 and t2):
-            print(f"[{tname}] Tree present in one file but missing in the other.")
+        if in1 != in2:
+            print(f"[{category}] Category present in one file but missing in the other.")
             is_identical = False
             continue
 
-        if isinstance(t1, ROOT.TTree) and isinstance(t2, ROOT.TTree):
-            if not compare_tree_contents(t1, t2, tree_name=tname):
-                is_identical = False
+        frames1 = reader1.get(category)
+        frames2 = reader2.get(category)
+        if len(frames1) != len(frames2):
+            print(f"[{category}] Entry count mismatch: {len(frames1)} vs {len(frames2)}")
+            is_identical = False
+            continue
 
+        for i in range(len(frames1)):
+            params1 = _podio_parameters(frames1[i])
+            params2 = _podio_parameters(frames2[i])
+            for key in sorted(params1.keys() | params2.keys()):
+                val1 = params1.get(key)
+                val2 = params2.get(key)
+                if _normalize(val1) != _normalize(val2):
+                    print(f"[{category}] Entry {i}, parameter '{key[0]}' ({key[1]}) mismatch: {val1} vs {val2}")
+                    is_identical = False
+
+    if is_identical:
+        print("SUCCESS: metadata and runs parameters are identical")
+    else:
+        print("FAILURE: metadata and runs parameters differ")
     return is_identical
 
 
@@ -453,13 +546,22 @@ def main():
         print("Failed to open both files")
         return 0
 
-    success1 = compare_hit_collections(f1, f2, args.tolerance, args.tree)
-    success2 = compare_root_metadata_and_runs(f1, f2)
+    podio_files = is_podio_file(f1) and is_podio_file(f2)
+    if not podio_files:
+        success = compare_hit_collections(f1, f2, args.tolerance, args.tree)
 
     f1.Close()
     f2.Close()
 
-    success = success1 and success2
+    if podio_files:
+        if get_reader is None:
+            print("ERROR: podio is not available to read the files")
+            return 1
+        reader1 = get_reader(args.file1)
+        reader2 = get_reader(args.file2)
+        success1 = compare_podio_events(reader1, reader2, args.file1, args.file2, args.tolerance)
+        success2 = compare_podio_metadata_and_runs(reader1, reader2)
+        success = success1 and success2
 
     return 0 if success else 1
 
