@@ -146,6 +146,16 @@ void Geant4ParticleHandler::mark(const G4Step* step_value)   {
   except("Cannot mark the G4Track if the step-pointer is invalid!");
 }
 
+/// Sensitive type of a Geant4 sensitive detector, or nullptr if it is not a DDG4 sensitive detector
+const std::string* Geant4ParticleHandler::sensitiveType(G4VSensitiveDetector* g4)   {
+  auto [it, inserted] = m_sensitiveTypes.try_emplace(g4, nullptr);
+  if( inserted )  {
+    if( Geant4ActionSD* sd = dynamic_cast<Geant4ActionSD*>(g4) )
+      it->second = &sd->sensitiveType();
+  }
+  return it->second;
+}
+
 /// Mark a Geant4 track of the step to be kept for later MC truth analysis
 void Geant4ParticleHandler::mark(const G4Track* track)   {
   PropertyMask mask(m_currTrack.reason);
@@ -155,9 +165,8 @@ void Geant4ParticleHandler::mark(const G4Track* track)   {
   G4LogicalVolume*      vol = track->GetVolume()->GetLogicalVolume();
   // Volume is never null since track is always within the world volume
   G4VSensitiveDetector*  g4 = vol->GetSensitiveDetector();
-  Geant4ActionSD*        sd = dynamic_cast<Geant4ActionSD*>(g4);
-  if( sd )  {
-    std::string typ = sd->sensitiveType();
+  if( const std::string* sd_type = sensitiveType(g4) )  {
+    const std::string& typ = *sd_type;
 
     if ( typ == "calorimeter" )  {
       mask.set( G4PARTICLE_CREATED_CALORIMETER_HIT );
@@ -316,11 +325,8 @@ void Geant4ParticleHandler::begin(const G4Track* track)   {
   G4LogicalVolume* vol = track->GetVolume()->GetLogicalVolume();
   // Volume is never null since track is always within the world volume
   G4VSensitiveDetector* g4 = vol->GetSensitiveDetector();
-  if( Geant4ActionSD* sd = dynamic_cast<Geant4ActionSD*>(g4) )  {
-    std::string typ = sd->sensitiveType();
-    if( typ == "calorimeter" )  {
-      mask.set( G4PARTICLE_STARTED_IN_CALORIMETER );
-    }
+  if( const std::string* typ = sensitiveType(g4); typ && *typ == "calorimeter" )  {
+    mask.set( G4PARTICLE_STARTED_IN_CALORIMETER );
   }
 
   /// Initial update of the particle using the user handler
@@ -372,17 +378,12 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
     G4LogicalVolume* vol = track->GetVolume()->GetLogicalVolume();
     // Volume is never null since track is always within the world volume
     G4VSensitiveDetector* g4 = vol->GetSensitiveDetector();
-    auto [itype, inserted] = m_sensitiveTypes.try_emplace(g4);
-    if( inserted )  {
-      if( Geant4ActionSD* sd = dynamic_cast<Geant4ActionSD*>(g4) )
-        itype->second = sd->sensitiveType();
-    }
-    const std::string& end_volume_type = itype->second;
-    if( tracker_hits || end_volume_type == "tracker" )  {
+    const std::string* end_volume_type = sensitiveType(g4);
+    if( tracker_hits || (end_volume_type && *end_volume_type == "tracker") )  {
       reason_mask.set(G4PARTICLE_SIM_BACKSCATTER);
       debug("+++ Track: %6d back-scattered to tracking volume. Origin: calorimeter End: %s "
             "CALO-hits:%s TRACKER-hits:%s  --> keep particle in MC history",
-            g4_id, end_volume_type.c_str(), yes_no(calo_hits), yes_no(tracker_hits));
+            g4_id, end_volume_type ? end_volume_type->c_str() : "", yes_no(calo_hits), yes_no(tracker_hits));
     }
   }
   
