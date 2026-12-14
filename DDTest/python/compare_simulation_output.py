@@ -11,6 +11,7 @@ produce identical physics results by comparing:
 """
 
 import argparse
+import ast
 import re
 import sys
 
@@ -478,8 +479,19 @@ _PY_OBJECT_RE = re.compile(r"(, )?('\w+': )?<[^<>]* object at 0x[0-9a-f]+>")
 
 
 def _normalize(value):
-    """Remove the representations of python objects, which differ between runs"""
-    return _PY_OBJECT_RE.sub("", value) if isinstance(value, str) else value
+    """Remove the representations of python objects and the order of the elements of python sets,
+    which differ between runs"""
+    if not isinstance(value, str):
+        return value
+    value = _PY_OBJECT_RE.sub("", value)
+    if value.startswith("{") and value.endswith("}"):
+        try:
+            parsed = ast.literal_eval(value)
+        except (ValueError, SyntaxError, TypeError):
+            return value
+        if isinstance(parsed, set):
+            return parsed
+    return value
 
 
 def _podio_parameters(frame):
