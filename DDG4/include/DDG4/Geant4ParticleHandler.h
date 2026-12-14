@@ -34,6 +34,7 @@ class G4Step;
 class G4Track;
 class G4Event;
 class G4SteppingManager;
+class G4VSensitiveDetector;
 
 /// Namespace for the AIDA detector description toolkit
 namespace dd4hep {
@@ -124,6 +125,8 @@ namespace dd4hep {
       bool              m_haveSuspended = false;
       /// Map associating the G4Track identifiers with identifiers of existing MCParticles
       TrackEquivalents  m_equivalentTracks;
+      /// Cache of the sensitive type of each Geant4 sensitive detector seen at a track's end
+      std::unordered_map<const G4VSensitiveDetector*, std::string> m_sensitiveTypes;
 
       /// Recombine particles and associate the to parents with cleanup
       int recombineParents();

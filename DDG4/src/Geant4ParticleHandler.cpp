@@ -367,15 +367,17 @@ void Geant4ParticleHandler::end(const G4Track* track)   {
 
   PropertyMask reason_mask(track_reason);
   if( reason_mask.isSet( G4PARTICLE_STARTED_IN_CALORIMETER ) )  {
-    std::string end_volume_type;
     bool calo_hits       = reason_mask.isSet(G4PARTICLE_CREATED_CALORIMETER_HIT);
     bool tracker_hits    = reason_mask.isSet(G4PARTICLE_CREATED_TRACKER_HIT);
     G4LogicalVolume* vol = track->GetVolume()->GetLogicalVolume();
     // Volume is never null since track is always within the world volume
     G4VSensitiveDetector* g4 = vol->GetSensitiveDetector();
-    if( Geant4ActionSD* sd = dynamic_cast<Geant4ActionSD*>(g4) )  {
-      end_volume_type = sd->sensitiveType();
+    auto [itype, inserted] = m_sensitiveTypes.try_emplace(g4);
+    if( inserted )  {
+      if( Geant4ActionSD* sd = dynamic_cast<Geant4ActionSD*>(g4) )
+        itype->second = sd->sensitiveType();
     }
+    const std::string& end_volume_type = itype->second;
     if( tracker_hits || end_volume_type == "tracker" )  {
       reason_mask.set(G4PARTICLE_SIM_BACKSCATTER);
       debug("+++ Track: %6d back-scattered to tracking volume. Origin: calorimeter End: %s "
