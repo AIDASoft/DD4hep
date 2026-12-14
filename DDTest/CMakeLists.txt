@@ -48,6 +48,13 @@ foreach(TEST_NAME
   set_tests_properties(t_${TEST_NAME} PROPERTIES FAIL_REGULAR_EXPRESSION "TEST_FAILED")
 endforeach()
 
+add_executable(test_DiskTracker src/test_DiskTracker.cc)
+target_link_libraries(test_DiskTracker DD4hep::DDCore DD4hep::DDTest)
+install(TARGETS test_DiskTracker RUNTIME DESTINATION bin)
+add_test(NAME t_test_DiskTracker
+  COMMAND ${CMAKE_INSTALL_PREFIX}/bin/run_test.sh test_DiskTracker file:${CMAKE_CURRENT_SOURCE_DIR}/DiskTracker.xml)
+set_tests_properties(t_test_DiskTracker PROPERTIES FAIL_REGULAR_EXPRESSION "TEST_FAILED")
+
 find_program(HAVE_PYTEST pytest)
 if(NOT HAVE_PYTEST)
   message(WARNING "pytest not found! Skipping pytest tests.")

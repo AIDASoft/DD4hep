@@ -43,7 +43,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
       double thickness = xml_comp_t(j).thickness();
       layerWidth += thickness;
     }
-    Tube    l_tub(rmin,rmax,layerWidth,2*M_PI);
+    Tube    l_tub(rmin,rmax,layerWidth * 0.5,2*M_PI);
     Volume  l_vol(l_nam,l_tub,air);
     l_vol.setVisAttributes(description,x_layer.visStr());
     for(xml_coll_t j(x_layer,_U(slice)); j; ++j, ++s_num)  {
@@ -51,7 +51,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
       double thick = x_slice.thickness();
       Material mat = description.material(x_slice.materialStr());
       string s_nam = l_nam+_toString(s_num,"_slice%d");
-      Volume s_vol(s_nam, Tube(rmin,rmax,thick), mat);
+      Volume s_vol(s_nam, Tube(rmin,rmax,thick * 0.5), mat);
         
       if ( x_slice.isSensitive() ) {
         sens.setType("tracker");
@@ -60,6 +60,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
       s_vol.setAttributes(description,x_slice.regionStr(),x_slice.limitsStr(),x_slice.visStr());
       pv = l_vol.placeVolume(s_vol,Position(0,0,z-zmin-layerWidth/2+thick/2));
       pv.addPhysVolID("slice",s_num);
+      z += thick;
     }
 
     DetElement layer(sdet,l_nam+"_pos",l_num);

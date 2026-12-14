@@ -1,0 +1,47 @@
+<lccdd>
+
+  <info name="DiskTracker_test"
+        title="DiskTracker"
+        author="DD4hep"
+        status="test">
+    <comment>minimal compact file used to test the DD4hep_DiskTracker layer and slice dimensions</comment>
+  </info>
+
+  <define>
+    <constant name="world_side" value="1*m"/>
+    <constant name="world_x"    value="world_side/2"/>
+    <constant name="world_y"    value="world_side/2"/>
+    <constant name="world_z"    value="world_side/2"/>
+  </define>
+
+  <includes>
+    <gdmlFile ref="elements.xml"/>
+  </includes>
+
+  <materials>
+    <material name="Vacuum">
+      <D type="density" unit="g/cm3" value="0.00000001"/>
+      <fraction n="1" ref="H"/>
+    </material>
+    <material name="Air">
+      <D type="density" unit="g/cm3" value="0.0012"/>
+      <fraction n="0.754" ref="N"/>
+      <fraction n="0.234" ref="O"/>
+      <fraction n="0.012" ref="Ar"/>
+    </material>
+    <material formula="Si" name="Silicon" state="solid">
+      <D type="density" unit="g/cm3" value="2.33"/>
+      <composite n="1" ref="Si"/>
+    </material>
+  </materials>
+
+  <detectors>
+    <detector name="Disks" type="DD4hep_DiskTracker" id="1" reflect="false">
+      <layer id="1" inner_r="10*cm" outer_r="20*cm" inner_z="100*mm">
+        <slice material="Silicon" thickness="1*mm"/>
+        <slice material="Air"     thickness="3*mm"/>
+      </layer>
+    </detector>
+  </detectors>
+
+</lccdd>
