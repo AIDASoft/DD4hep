@@ -39,7 +39,8 @@ Geant4EventSeed::Geant4EventSeed(Geant4Context* c, const std::string& typ) : Gea
 									     m_initialSeed(0),
 									     m_runID(0),
 									     m_type(typ),
-									     m_initialised(false)
+									     m_initialised(false),
+									     m_primariesEventID(-1)
 {
   Geant4Action::generatorAction().callAtBegin(this,&Geant4EventSeed::setSeedForPrimaries);
   // Re-seed after GeneratePrimaries so file-based generators' SetEventID is visible.
@@ -78,6 +79,17 @@ void Geant4EventSeed::setSeedForPrimaries(const G4Event* evt) {
   // since this is before we read input files we cannot expect parameters to be present
   // different stream than in beginEvent, so that the simulation does not reuse the random numbers of the generators
   setSeed(evt, false, 1);
+  m_primariesEventID = evt->GetEventID();
+}
+
+/// called by Geant4EventSeedPrimaries after an input action
+void Geant4EventSeed::reseedPrimaries(const G4Event* evt) {
+  // only if the input changed the event ID: with several inputs, the next ones continue the same random sequence
+  if ( evt->GetEventID() == m_primariesEventID ) return;
+  dd4hep::printout(dd4hep::DEBUG, m_type, "EventSeed:: event ID changed by the input from %d to %d",
+                   m_primariesEventID, evt->GetEventID());
+  setSeed(evt, false, 1);
+  m_primariesEventID = evt->GetEventID();
 }
 
 /// general function for setting the seed, called by other callbacks
@@ -132,4 +144,29 @@ void Geant4EventSeed::setSeed(const G4Event* evt, bool checkForEventParameters, 
 
 }
 
+/// Standard constructor
+Geant4EventSeedPrimaries::Geant4EventSeedPrimaries(Geant4Context* c, const std::string& nam)
+  : Geant4GeneratorAction(c, nam), m_seeder(nullptr)
+{
+  declareProperty("EventSeeder", m_seederName = "EventSeeder");
+  InstanceCount::increment(this);
+}
+
+/// Default destructor
+Geant4EventSeedPrimaries::~Geant4EventSeedPrimaries() {
+  InstanceCount::decrement(this);
+}
+
+/// Callback to generate primary particles
+void Geant4EventSeedPrimaries::operator()(G4Event* evt) {
+  if ( !m_seeder ) {
+    m_seeder = dynamic_cast<Geant4EventSeed*>(runAction().get(m_seederName));
+    if ( !m_seeder ) {
+      except("No Geant4EventSeed run action with the name %s", m_seederName.c_str());
+    }
+  }
+  m_seeder->reseedPrimaries(evt);
+}
+
 DECLARE_GEANT4ACTION(Geant4EventSeed)
+DECLARE_GEANT4ACTION(Geant4EventSeedPrimaries)

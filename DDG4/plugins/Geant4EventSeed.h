@@ -52,6 +52,8 @@ namespace dd4hep {
       unsigned int m_runID;
       std::string m_type;
       bool m_initialised;
+      /// Geant4 event ID used for the last seed of the generation of the primaries
+      int m_primariesEventID;
     public:
       /// Standard constructor with initializing arguments
       Geant4EventSeed(Geant4Context*, const std::string& );
@@ -65,8 +67,35 @@ namespace dd4hep {
       void prepareEvent(G4StackManager*);
       /// generatePrimaries callback
       void setSeedForPrimaries(const G4Event*);
+      /// seed the primaries again if the event ID changed since the last seed (see Geant4EventSeedPrimaries)
+      void reseedPrimaries(const G4Event*);
       /// set the seed function, called from other callbacks; the stream distinguishes the seeds set for repeated calls to setSeed during an event
       void setSeed(const G4Event*, bool checkForParameters = true, unsigned int stream = 0);
+    };
+
+    /// Generator action to run after an input action, before the actions using random numbers (vertex smearing)
+    /**
+     *  An input action (Geant4InputAction) sets the event ID to the number of the event read from the file. In
+     *  multi-threading this is not the event ID used by Geant4EventSeed to seed the primaries, at the beginning of the
+     *  generation: the worker that gets the event ID m reads the next event n of the file, so the vertex smearing of
+     *  the event n would depend on the scheduling of the threads. This action seeds the primaries again with the
+     *  event ID set by the input, if it changed, so that the generation is the same for any number of threads.
+     *
+     *  \ingroup DD4HEP_SIMULATION
+     */
+    class Geant4EventSeedPrimaries: public Geant4GeneratorAction {
+    protected:
+      /// Property: name of the Geant4EventSeed run action
+      std::string m_seederName;
+      /// The Geant4EventSeed run action, found at the first event
+      Geant4EventSeed* m_seeder;
+    public:
+      /// Standard constructor with initializing arguments
+      Geant4EventSeedPrimaries(Geant4Context*, const std::string&);
+      /// Default destructor
+      virtual ~Geant4EventSeedPrimaries();
+      /// Callback to generate primary particles
+      virtual void operator()(G4Event*) override;
     };
 
     /*

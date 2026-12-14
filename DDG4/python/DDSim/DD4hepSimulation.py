@@ -728,6 +728,10 @@ class DD4hepSimulation(object):
       actionList.append(lbo)
 
     if any(self.vertexSigma) or any(self.vertexOffset):
+      if self.random.enableEventSeed and self.random.seed is not None:
+        # the input may have changed the event ID (multi-threading, skipped events): seed the smearing with it
+        reseed = DDG4.GeneratorAction(kernel, "Geant4EventSeedPrimaries/EventSeedPrimaries%d" % mask)
+        actionList.append(reseed)
       vSmear = DDG4.GeneratorAction(kernel, "Geant4InteractionVertexSmear")
       vSmear.Offset = self.vertexOffset
       vSmear.Sigma = self.vertexSigma
