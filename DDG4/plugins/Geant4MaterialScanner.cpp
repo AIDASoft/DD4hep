@@ -64,7 +64,7 @@ namespace dd4hep {
       /// Default destructor
       virtual ~Geant4MaterialScanner();
       /// User stepping callback
-      virtual void operator()(const G4Step* step, G4SteppingManager* mgr);
+      virtual void operator()(const G4Step* step, G4SteppingManager* mgr)  override;
       /// Begin-of-tracking callback
       virtual void begin(const G4Track* track);
       /// End-of-tracking callback

@@ -87,10 +87,10 @@ namespace dd4hep  {
       virtual ~LCIOFileReader();
 
       /// Read an event and fill a vector of MCParticles.
-      virtual EventReaderStatus readParticleCollection(int event_number, CollectionOwner& particles);
-      virtual EventReaderStatus moveToEvent(int event_number);
-      virtual EventReaderStatus skipEvent() { return EVENT_READER_OK; }
-      virtual EventReaderStatus setParameters(std::map< std::string, std::string >& parameters); 
+      virtual EventReaderStatus readParticleCollection(int event_number, CollectionOwner& particles)  override;
+      virtual EventReaderStatus moveToEvent(int event_number)  override;
+      virtual EventReaderStatus skipEvent()  override  { return EVENT_READER_OK; }
+      virtual EventReaderStatus setParameters(std::map< std::string, std::string >& parameters)  override; 
     };
   }
 }

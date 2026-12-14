@@ -161,7 +161,7 @@ namespace {
     }
     virtual ~G4UserRegionInformation() {
     }
-    virtual void Print() const {
+    virtual void Print() const override {
       if (region.isValid())
         printout(DEBUG, "Region", "Name:%s", region.name());
     }

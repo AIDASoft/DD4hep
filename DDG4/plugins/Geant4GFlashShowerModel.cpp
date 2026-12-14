@@ -86,7 +86,7 @@ namespace dd4hep  {
       void adoptShowerParametrization(Geant4Action* param);
 
       /// Sensitive detector construction callback. Called at "ConstructSDandField()"
-      virtual void constructSensitives(Geant4DetectorConstructionContext* ctxt);
+      virtual void constructSensitives(Geant4DetectorConstructionContext* ctxt)  override;
     };
   }     /* End namespace sim   */
 }       /* End namespace dd4hep */

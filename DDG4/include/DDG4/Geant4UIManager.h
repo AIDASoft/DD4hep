@@ -97,7 +97,7 @@ namespace dd4hep {
       void terminate();
 
       /// Install command control messenger to write GDML file from command prompt.
-      void installCommandMessenger();
+      void installCommandMessenger()  override;
       /// Start visualization
       G4VisManager* startVis();
       /// Start UI
@@ -115,7 +115,7 @@ namespace dd4hep {
       /// Apply DD4hep plugin call from Geant4 prompt
       long runPlugin(const char* plugin);
       /// Run UI
-      virtual void operator()(void* param);
+      virtual void operator()(void* param)  override;
     };
 
   }    // End namespace sim
