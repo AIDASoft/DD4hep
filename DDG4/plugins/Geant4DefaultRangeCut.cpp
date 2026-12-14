@@ -56,7 +56,7 @@ namespace dd4hep {
       virtual ~Geant4DefaultRangeCut()   {
       }
       /// Callback to construct processes (uses the G4 particle table)
-      virtual void constructProcesses(G4VUserPhysicsList* physics_list)   { 
+      virtual void constructProcesses(G4VUserPhysicsList* physics_list)  override  { 
         if ( physics_list )  {
           info("+++ Set PhysicsList RangeCut to %f mm",m_rangeCut/CLHEP::mm);
           physics_list->SetDefaultCutValue(m_rangeCut);

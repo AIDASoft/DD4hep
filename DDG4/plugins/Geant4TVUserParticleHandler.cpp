@@ -62,10 +62,10 @@ namespace dd4hep {
        *
        *  Note: The particle passed is a temporary and will be copied if kept.
        */
-      virtual void end(const G4Track* track, Particle& particle);
+      virtual void end(const G4Track* track, Particle& particle)  override;
 
       /// Post-event action callback: avoid warning (...) was hidden [-Woverloaded-virtual]
-      virtual void end(const G4Event* event);
+      virtual void end(const G4Event* event)  override;
 
     };
   }    // End namespace sim
