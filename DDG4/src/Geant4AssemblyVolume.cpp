@@ -140,7 +140,7 @@ void Geant4AssemblyVolume::imprint(const Geant4Converter& cnv,
                                                   node->GetNumber(),
                                                   surfCheck );
 
-      info.g4VolumeImprints[vol].emplace_back(new_chain, pvPlaced.first);
+      info.g4VolumeImprints[vol].emplace(new_chain, pvPlaced.first);
       printout(cnv.debugPlacements ? ALWAYS : DEBUG,
                "Geant4Converter", "++ Place %svolume %s in assembly.",
                triplet.IsReflection() ? "REFLECTED " : "", path.c_str());

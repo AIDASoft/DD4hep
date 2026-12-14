@@ -231,17 +231,14 @@ namespace  {
           vol = Volume(node->GetVolume());
           auto iVolImp = m_geo.g4VolumeImprints.find(vol);
           if ( iVolImp != m_geo.g4VolumeImprints.end() )  {
-            for(const auto& imp : iVolImp->second )  {
-              const auto& c = imp.first;
-              if ( c.size() <= control.size() && control == c )  {
-                path.emplace_back(imp.second);
-                if ( isActivePrintLevel(print_chain) )
-                  printout(print_chain, "Geant4VolumeManager", "+++     Chain: Node OK: %s %s -> %s",
-                           node->GetName(), detail::tools::placementPath(c,false).c_str(),
-                           imp.second->GetName().c_str());
-                control.clear();
-                break;
-              }
+            auto imp = iVolImp->second.find(control);
+            if ( imp != iVolImp->second.end() )  {
+              path.emplace_back(imp->second);
+              if ( isActivePrintLevel(print_chain) )
+                printout(print_chain, "Geant4VolumeManager", "+++     Chain: Node OK: %s %s -> %s",
+                         node->GetName(), detail::tools::placementPath(imp->first,false).c_str(),
+                         imp->second->GetName().c_str());
+              control.clear();
             }
           }
         }

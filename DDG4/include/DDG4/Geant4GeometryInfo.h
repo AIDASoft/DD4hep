@@ -76,7 +76,7 @@ namespace dd4hep {
 
       typedef std::vector<const TGeoNode*>                          PlacedVolumeChain;
       typedef std::pair<PlacedVolumeChain,const G4VPhysicalVolume*> ImprintEntry;
-      typedef std::vector<ImprintEntry>                             Imprints;
+      typedef std::map<PlacedVolumeChain,const G4VPhysicalVolume*>  Imprints;
       typedef std::map<Volume,Imprints>                             VolumeImprintMap;
       typedef std::map<const TGeoShape*, G4VSolid*>                 SolidMap;
       typedef std::map<const G4VPhysicalVolume*, PlacedVolume>      G4PlacementMap;
