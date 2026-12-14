@@ -362,6 +362,7 @@ if (DD4HEP_USE_GEANT4)
               --output.physics 0
               --runType=batch -N=5 -j 1
               --outputFile=hepmc_mt1.root
+              --vertexSigma 0.01 0.0001 1.0 0.03
               --random.seed=111111
               --random.enableEventSeed
               --inputFiles=${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/Pythia_output.hepmc
@@ -387,6 +388,7 @@ if (DD4HEP_USE_GEANT4)
               --output.physics 0
               --runType=batch -N=5 -j 2
               --outputFile=hepmc_mt2.root
+              --vertexSigma 0.01 0.0001 1.0 0.03
               --random.seed=111111
               --random.enableEventSeed
               --inputFiles=${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/Pythia_output.hepmc
@@ -403,6 +405,7 @@ if (DD4HEP_USE_GEANT4)
               --output.physics 0
               --runType=batch -N=5 -j 4
               --outputFile=hepmc_mt4.root
+              --vertexSigma 0.01 0.0001 1.0 0.03
               --random.seed=111111
               --random.enableEventSeed
               --inputFiles=${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/Pythia_output.hepmc
@@ -458,6 +461,7 @@ if (DD4HEP_USE_GEANT4)
               --output.physics 0
               --runType=batch -N=3 -j 1
               --outputFile=edm4hep_mt1.root
+              --vertexSigma 0.01 0.0001 1.0 0.03
               --random.seed=222222
               --random.enableEventSeed
               --inputFiles=${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/ZH250_ISR.edm4hep.root
@@ -472,6 +476,7 @@ if (DD4HEP_USE_GEANT4)
               --output.physics 0
               --runType=batch -N=3 -j 2
               --outputFile=edm4hep_mt2.root
+              --vertexSigma 0.01 0.0001 1.0 0.03
               --random.seed=222222
               --random.enableEventSeed
               --inputFiles=${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/ZH250_ISR.edm4hep.root
@@ -487,6 +492,7 @@ if (DD4HEP_USE_GEANT4)
               --output.physics 0
               --runType=batch -N=3 -j 4
               --outputFile=edm4hep_mt4.root
+              --vertexSigma 0.01 0.0001 1.0 0.03
               --random.seed=222222
               --random.enableEventSeed
               --inputFiles=${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/ZH250_ISR.edm4hep.root
