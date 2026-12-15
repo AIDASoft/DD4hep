@@ -134,8 +134,8 @@ namespace dd4hep {
       void clear();
       /// Check the record consistency
       void checkConsistency()  const;
-      /// Sensitive type of a Geant4 sensitive detector, or nullptr if it is not a DDG4 sensitive detector
-      const std::string* sensitiveType(G4VSensitiveDetector* g4);
+      /// Sensitive type of g4 (cached), or nullptr if g4 is null or not a DDG4 sensitive detector
+      const std::string* sensitiveTypeOf(G4VSensitiveDetector* g4);
 
       /// Rebase the simulated tracks, so that they fit to the generator particles
       void rebaseSimulatedTracks(int base);
