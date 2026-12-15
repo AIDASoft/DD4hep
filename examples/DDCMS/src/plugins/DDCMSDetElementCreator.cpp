@@ -80,9 +80,9 @@ namespace dd4hep {
     /// Default destructor
     virtual ~DDCMSDetElementCreator();
     /// Callback to output PlacedVolume information of an single Placement
-    virtual int operator()(PlacedVolume pv, int level);
+    virtual int operator()(PlacedVolume pv, int level)  override;
     /// Callback to output PlacedVolume information of an entire Placement
-    virtual int process(PlacedVolume pv, int level, bool recursive);
+    virtual int process(PlacedVolume pv, int level, bool recursive)  override;
   };
 }
 #endif   /* DD4HEP_DDCMSDETELEMENTCREATOR_H  */

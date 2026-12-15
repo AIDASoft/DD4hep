@@ -42,14 +42,14 @@ namespace   {
     /// Default destructir
     virtual ~MyVolumeProcessor() = default;
     /// Callback to output PlacedVolume information of an entire Placement
-    virtual int process(dd4hep::PlacedVolume pv, int level, bool recursive)    {
+    virtual int process(dd4hep::PlacedVolume pv, int level, bool recursive)  override  {
       volume_stack.push_back(pv.name());
       int ret = this->dd4hep::PlacedVolumeProcessor::process(pv, level, recursive);
       volume_stack.pop_back();
       return ret;
     }
     /// Volume callback
-    virtual int operator()(dd4hep::PlacedVolume pv, int level)   {
+    virtual int operator()(dd4hep::PlacedVolume pv, int level)  override  {
       dd4hep::Volume vol = pv.volume();
       std::cout << "Hierarchical level:" << level << "   Placement:";
       for(const auto& i : volume_stack ) std::cout << "/" << i;
