@@ -57,25 +57,29 @@ namespace dd4hep {
     virtual ~LCIOEventHandler();
 
     /// Access the map of simulation data collections
-    virtual const TypedEventCollections& data()  const   { return m_data;  }
+    virtual const TypedEventCollections& data()  const  override  final {
+      return m_data;
+    }
     /// Access the data source name
-    std::string datasourceName() const override { return hasFile() ? m_fileName : std::string("UNKNOWN"); }
+    virtual std::string datasourceName() const override  final {
+      return hasFile() ? m_fileName : std::string("UNKNOWN");
+    }
     /// Access the number of events on the current input data source (-1 if no data source connected)
     virtual long numEvents() const  override;
     /// Access to the collection type by name
-    virtual CollectionType collectionType(const std::string& collection) const  override;
+    virtual CollectionType collectionType(const std::string& collection) const  override  final;
     /// Call functor on hit collection
-    virtual size_t collectionLoop(const std::string& collection, DDEveHitActor& actor)  override;
+    virtual size_t collectionLoop(const std::string& collection, DDEveHitActor& actor)  override  final;
     /// Loop over collection and extract particle data
-    virtual size_t collectionLoop(const std::string& collection, DDEveParticleActor& actor)  override;
+    virtual size_t collectionLoop(const std::string& collection, DDEveParticleActor& actor)  override  final;
     /// Open new data file
-    virtual bool Open(const std::string& type, const std::string& file_name)  override;
+    virtual bool Open(const std::string& type, const std::string& file_name)  override  final;
     /// User overloadable function: Load the next event
-    virtual bool NextEvent()  override;
+    virtual bool NextEvent()  override  final;
     /// User overloadable function: Load the previous event
-    virtual bool PreviousEvent()  override;
+    virtual bool PreviousEvent()  override  final;
     /// Goto a specified event in the file
-    virtual bool GotoEvent(long event_number)  override;
+    virtual bool GotoEvent(long event_number)  override  final;
   };
 
 } /* End namespace dd4hep   */
