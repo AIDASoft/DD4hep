@@ -125,7 +125,7 @@ namespace{
     
     /// Install measurement surfaces
     template <typename UserData> 
-      void Installer<UserData>::install(dd4hep::DetElement component, dd4hep::PlacedVolume pv)   {
+      void Installer<UserData>::install(dd4hep::DetElement component, dd4hep::PlacedVolume pv)  {
         dd4hep::Volume comp_vol = pv.volume();
         if ( comp_vol.isSensitive() )  {  
             dd4hep::Volume mod_vol  = parentVolume(component);

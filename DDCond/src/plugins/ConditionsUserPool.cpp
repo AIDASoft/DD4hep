@@ -199,7 +199,9 @@ namespace {
       m.emplace(o->hash,o);
       if ( iov ) iov->iov_intersection(o->iov->key());
     }
-    void operator()(const std::pair<dd4hep::Condition::key_type,dd4hep::Condition>& e) { (*this)(e.second);  }
+    void operator()(const std::pair<dd4hep::Condition::key_type,dd4hep::Condition>& e)    {
+      (*this)(e.second);
+    }
   };
 }
 

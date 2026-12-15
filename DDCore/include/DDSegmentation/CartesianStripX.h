@@ -36,10 +36,11 @@ class CartesianStripX : public DDSegmentation::CartesianStrip {
     virtual ~CartesianStripX();
 
     /// determine the position based on the cell ID
-    virtual Vector3D position(const CellID& cellID) const;
+    virtual Vector3D position(const CellID& cellID) const  override;
     /// determine the cell ID based on the position
-    virtual CellID cellID(const Vector3D& localPosition, const Vector3D& globalPosition,
-                          const VolumeID& volumeID) const;
+    virtual CellID cellID(const Vector3D& localPosition,
+                          const Vector3D& globalPosition,
+                          const VolumeID& volumeID) const  override;
     /// access the strip size in X
     double stripSizeX() const { return _stripSizeX; }
     /// access the coordinate offset in X
@@ -60,7 +61,7 @@ class CartesianStripX : public DDSegmentation::CartesianStrip {
         \return std::vector<double> size 1:
         -# size in x
     */
-    virtual std::vector<double> cellDimensions(const CellID& cellID) const;
+    virtual std::vector<double> cellDimensions(const CellID& cellID) const  override;
 
    protected:
     /// the strip size in X

@@ -58,7 +58,7 @@ namespace{
     void setID( dd4hep::CellID id_val ) { _id = id_val ; }
     
     // overwrite to include points inside the inner radius of the barrel 
-    bool insideBounds(const dd4hep::rec::Vector3D& point, double epsilon) const {
+    bool insideBounds(const dd4hep::rec::Vector3D& point, double epsilon) const  override  {
       dd4hep::rec::Vector2D uvVec = globalToLocal( point ) ;
       
       return ( std::abs ( distance( point ) ) < epsilon )  &&  
@@ -66,7 +66,8 @@ namespace{
     }
     
     /// create outer bounding lines for the given symmetry of the polyhedron
-    virtual std::vector< std::pair<dd4hep::rec::Vector3D, dd4hep::rec::Vector3D> > getLines(unsigned){
+    virtual std::vector< std::pair<dd4hep::rec::Vector3D, dd4hep::rec::Vector3D> >
+    getLines(unsigned)  override  {
       
       std::vector< std::pair<dd4hep::rec::Vector3D, dd4hep::rec::Vector3D> >  lines ;
       
@@ -101,16 +102,17 @@ namespace{
     void setID( dd4hep::CellID id_val ) { _id = id_val ; }
 
     // overwrite to bound the cylinder in z by the given length instead of the volume shape
-    bool insideBounds(const dd4hep::rec::Vector3D& point, double epsilon) const {
+    bool insideBounds(const dd4hep::rec::Vector3D& point, double epsilon) const  override  {
       return ( std::abs ( distance( point ) ) < epsilon )  &&
         std::abs( point.z() - origin().z() ) < _length/2. ;
     }
 
-    virtual double length_along_u() const { return 2. * M_PI * origin().rho() ; }
-    virtual double length_along_v() const { return _length ; }
+    virtual double length_along_u() const  override  { return 2. * M_PI * origin().rho() ; }
+    virtual double length_along_v() const  override  { return _length ; }
 
     /// create circles at both ends of the cylinder and a few lines along z
-    virtual std::vector< std::pair<dd4hep::rec::Vector3D, dd4hep::rec::Vector3D> > getLines(unsigned nMax){
+    virtual std::vector< std::pair<dd4hep::rec::Vector3D, dd4hep::rec::Vector3D> >
+    getLines(unsigned nMax)  override  {
 
       std::vector< std::pair<dd4hep::rec::Vector3D, dd4hep::rec::Vector3D> >  lines ;
 
@@ -169,7 +171,7 @@ namespace{
   
   /// Install measurement surfaces
   template <typename UserData> 
-    void Installer<UserData>::install(dd4hep::DetElement component, dd4hep::PlacedVolume pv)   {
+    void Installer<UserData>::install(dd4hep::DetElement component, dd4hep::PlacedVolume pv)  {
     
     dd4hep::Volume comp_vol = pv.volume();
     

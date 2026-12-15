@@ -155,22 +155,22 @@ namespace dd4hep {
       virtual ~MaterialData() {}
 
       /// material name
-      virtual std::string name() const { return _name ; }
+      virtual std::string name() const  override { return _name ; }
       
       /// averaged proton number
-      virtual double Z() const {  return _Z ; } 
+      virtual double Z() const  override {  return _Z ; } 
       
       /// averaged atomic number
-      virtual double A() const { return _A ; } 
+      virtual double A() const  override { return _A ; } 
       
       /// density
-      virtual double density() const {  return _rho ; }
+      virtual double density() const  override {  return _rho ; }
       
       /// radiation length - tgeo units 
-      virtual double radiationLength() const { return _x0 ; } 
+      virtual double radiationLength() const  override { return _x0 ; } 
       
       /// interaction length - tgeo units 
-      virtual double interactionLength() const  { return _lambda ; }
+      virtual double interactionLength() const  override  { return _lambda ; }
 
     };
 

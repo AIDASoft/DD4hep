@@ -165,7 +165,7 @@ namespace dd4hep {
       using DigiContainerProcessor::DigiContainerProcessor;
 
       /// Main functional callback adapter
-      virtual void execute(context_t& context, work_t& work, const predicate_t& predicate)  const;
+      virtual void execute(context_t& context, work_t& work, const predicate_t& predicate)  const  override;
     };
     
 #define DEPOSIT_PROCESSOR_BIND_HANDLERS(X)                              \
@@ -226,7 +226,7 @@ namespace dd4hep {
       /// Adopt new parallel worker
       virtual void adopt_processor(DigiContainerProcessor* action);
       /// Main functional callback adapter
-      virtual void execute(context_t& context, work_t& work, const predicate_t& predicate)  const;
+      virtual void execute(context_t& context, work_t& work, const predicate_t& predicate)  const  override;
     };
 
 
@@ -393,7 +393,7 @@ namespace dd4hep {
       /// Adopt new parallel worker
       virtual void adopt_processor(DigiContainerProcessor* action, const std::vector<std::string>& containers);
       /// Main functional callback
-      virtual void execute(context_t& context)  const;
+      virtual void execute(context_t& context)  const  override;
     };
   }    // End namespace digi
 }      // End namespace dd4hep

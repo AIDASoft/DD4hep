@@ -84,9 +84,9 @@ namespace dd4hep {
 
       /// Combine selected containers to one single deposit container
       std::size_t combine_containers(context_t& context,
-				     DigiEvent& event,
-				     DataSegment& inputs,
-				     DataSegment& outputs)  const;
+                                     DigiEvent& event,
+                                     DataSegment& inputs,
+                                     DataSegment& outputs)  const;
 
       /// Decide if a container is to merged based on the properties
       virtual bool use_key(Key key)  const;
@@ -96,7 +96,7 @@ namespace dd4hep {
       DigiContainerCombine(const kernel_t& kernel, const std::string& name);
 
       /// Main functional callback
-      virtual void execute(context_t& context)  const;
+      virtual void execute(context_t& context)  const  override;
     };
   }    // End namespace digi
 }      // End namespace dd4hep

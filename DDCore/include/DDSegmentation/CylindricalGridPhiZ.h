@@ -34,9 +34,11 @@ namespace dd4hep {
       virtual ~CylindricalGridPhiZ();
 
       /// determine the local based on the cell ID
-      virtual Vector3D position(const CellID& cellID) const;
+      virtual Vector3D position(const CellID& cellID) const  override;
       /// determine the cell ID based on the position
-      virtual CellID cellID(const Vector3D& localPosition, const Vector3D& globalPosition, const VolumeID& volumeID) const;
+      virtual CellID cellID(const Vector3D& localPosition,
+                            const Vector3D& globalPosition,
+                            const VolumeID& volumeID) const  override;
       /// access the grid size in phi
       double gridSizePhi() const {
         return _gridSizePhi;
@@ -102,10 +104,10 @@ namespace dd4hep {
           -# size in x = R * size in phi
           -# size in z
       */
-      virtual std::vector<double> cellDimensions(const CellID& cellID) const;
+      virtual std::vector<double> cellDimensions(const CellID& cellID) const  override;
 
       /// Set the underlying decoder (setting, inter alia, whether phi isSigned)
-      virtual void setDecoder(const BitFieldCoder* decoder);
+      virtual void setDecoder(const BitFieldCoder* decoder)  override;
 
     protected:
       /// the grid size in phi

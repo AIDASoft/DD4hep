@@ -47,6 +47,7 @@ macro(dd4hep_set_compiler_flags)
   else()
     set ( COMPILER_FLAGS ${COMPILER_FLAGS} -Wno-psabi)
   endif()
+  set ( COMPILER_FLAGS ${COMPILER_FLAGS} -pedantic -Wall -Wextra -Wsuggest-override -Wformat -Wclass-memaccess -Wstringop-truncation -Werror=return-type -Wwrite-strings -Wpointer-arith -Woverloaded-virtual )
 
   FOREACH( FLAG ${COMPILER_FLAGS} )
     ## meed to replace the minus or plus signs from the variables, because it is passed

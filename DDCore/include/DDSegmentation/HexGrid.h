@@ -36,9 +36,11 @@ namespace dd4hep {
       HexGrid(const BitFieldCoder* decoder);
 
       /// determine the position based on the cell ID
-      virtual Vector3D position(const CellID& cellID) const;
+      virtual Vector3D position(const CellID& cellID) const  override;
       /// determine the cell ID based on the position
-      virtual CellID cellID(const Vector3D& localPosition, const Vector3D& globalPosition, const VolumeID& volumeID) const;
+      virtual CellID cellID(const Vector3D& localPosition,
+                            const Vector3D& globalPosition,
+                            const VolumeID& volumeID) const  override;
       // access the stagger mode: 0=no stagger; 1=stagger cycling through 3 offsets
       int stagger() const {
         return _stagger;
@@ -106,7 +108,7 @@ namespace dd4hep {
           -# size in x
           -# size in y
       */
-      virtual std::vector<double> cellDimensions(const CellID& cellID) const;
+      virtual std::vector<double> cellDimensions(const CellID& cellID) const  override;
 
     protected:
       /// the stagger mode:  0=off ; 1=cycle through 3 different offsets (H3)

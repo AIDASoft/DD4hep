@@ -35,9 +35,11 @@ namespace dd4hep {
       virtual ~ProjectiveCylinder();
 
       /// determine the position based on the cell ID
-      virtual Vector3D position(const CellID& cellID) const;
+      virtual Vector3D position(const CellID& cellID) const  override;
       /// determine the cell ID based on the position
-      virtual CellID cellID(const Vector3D& localPosition, const Vector3D& globalPosition, const VolumeID& volumeID) const;
+      virtual CellID cellID(const Vector3D& localPosition,
+                            const Vector3D& globalPosition,
+                            const VolumeID& volumeID) const  override;
       /// determine the polar angle theta based on the cell ID
       double theta(const CellID& cellID) const;
       /// determine the azimuthal angle phi based on the cell ID
