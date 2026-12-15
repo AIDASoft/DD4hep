@@ -46,7 +46,7 @@ namespace dd4hep {
         info("+++ Track Calls Killed: %ld", m_calls_kill);
       }
       /// stepping callback
-      virtual void operator()(const G4Step* step, G4SteppingManager*) {
+      virtual void operator()(const G4Step* step, G4SteppingManager*)  override  {
         if(m_calls_steps % 5 == 0 ) {
           ++m_calls_suspended;
           if(step->GetTrack()->GetTrackStatus() != fStopAndKill) {

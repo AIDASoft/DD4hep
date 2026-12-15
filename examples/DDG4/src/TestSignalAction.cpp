@@ -44,7 +44,7 @@ namespace dd4hep {
       /// Default destructor
       virtual ~TestSignalAction() = default;
       /// Begin-of-event callback
-      virtual void begin(const G4Event* /* event */)  {
+      virtual void begin(const G4Event* /* event */)  override  {
         if ( ++num_calls == signal_event )  {
           always("Sending interrupt signal to self at call %d", ++num_calls);
           ::kill(::getpid(), SIGINT);
