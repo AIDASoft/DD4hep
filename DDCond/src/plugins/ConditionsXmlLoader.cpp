@@ -55,7 +55,7 @@ namespace dd4hep {
       virtual std::size_t load_many(  const IOV& /* req_validity */,
                                       RequiredItems&  /* work         */,
                                       LoadedItems&    /* loaded       */,
-                                      IOV&       /* conditions_validity */)
+                                      IOV&       /* conditions_validity */)  override
       {
         except("ConditionsLoader","+++ update: Invalid call!");
         return 0;

@@ -414,7 +414,7 @@ static long root_elements(Detector& description, int argc, char** argv) {
     /// Default destructor
     virtual ~ElementPrintXML() {}
     /// Element writer
-    virtual void operator()(TGeoElement* element)  {
+    virtual void operator()(TGeoElement* element)  override  {
       elt_h elt = root.addChild(_U(element));
       elt.setAttr(_U(Z),element->Z());
       elt.setAttr(_U(N),element->N());
@@ -426,7 +426,7 @@ static long root_elements(Detector& description, int argc, char** argv) {
       atom.setAttr(_U(value),element->A());
     }
     /// Isotope writer
-    virtual void operator()(TGeoIsotope* isotope)  {
+    virtual void operator()(TGeoIsotope* isotope)  override  {
       elt_h iso = root.addChild(_U(isotope));
       iso.setAttr(_U(Z),isotope->GetZ());
       iso.setAttr(_U(N),isotope->GetN());
@@ -583,7 +583,7 @@ static long root_materials(Detector& description, int argc, char** argv) {
     elt_h root;
     MaterialPrintXML(elt_h elt, Detector& desc) : MaterialPrint(desc), root(elt) {}
     virtual ~MaterialPrintXML() {}
-    virtual elt_h print(TGeoMaterial* mat)  {
+    virtual elt_h print(TGeoMaterial* mat)  override  {
       elt_h elt = root.addChild(_U(material));
       elt.setAttr(_U(name),mat->GetName());
       if ( ::strlen(mat->GetTitle())>0 )   {
@@ -621,12 +621,12 @@ static long root_materials(Detector& description, int argc, char** argv) {
       }
       return elt;
     }
-    virtual void print(elt_h mat, TGeoElement* element, double frac)  {
+    virtual void print(elt_h mat, TGeoElement* element, double frac)  override  {
       elt_h elt = mat.addChild(_U(composite));
       elt.setAttr(_U(n),frac);
       elt.setAttr(_U(ref),element->GetName());
     }
-    virtual void printProperty(elt_h mat, TNamed* prop, TGDMLMatrix* /* matrix */)   {
+    virtual void printProperty(elt_h mat, TNamed* prop, TGDMLMatrix* /* matrix */)  override  {
       elt_h elt = mat.addChild(_U(property));
       elt.setAttr(_U(name),prop->GetName());
       elt.setAttr(_U(ref), prop->GetTitle());

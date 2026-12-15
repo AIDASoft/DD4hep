@@ -46,7 +46,7 @@ namespace dd4hep {
     /// Initializing constructor
     ConstantField() = default;
     /// Call to access the field components at a given location
-    virtual void fieldComponents(const double* /* pos */, double* field);
+    virtual void fieldComponents(const double* /* pos */, double* field)  override;
   };
 
   /// Implementation object of a solenoidal magnetic field.
@@ -70,7 +70,7 @@ namespace dd4hep {
     /// Initializing constructor
     SolenoidField();
     /// Call to access the field components at a given location
-    virtual void fieldComponents(const double* pos, double* field);
+    virtual void fieldComponents(const double* pos, double* field)  override;
   };
 
   /// Implementation object of a dipole magnetic field.
@@ -91,7 +91,7 @@ namespace dd4hep {
     /// Initializing constructor
     DipoleField();
     /// Call to access the field components at a given location
-    virtual void fieldComponents(const double* pos, double* field);
+    virtual void fieldComponents(const double* pos, double* field)  override;
   };
 
   /// Implementation object of a Multipole magnetic field.
@@ -186,7 +186,7 @@ namespace dd4hep {
     /// Initializing constructor
     MultipoleField();
     /// Call to access the field components at a given location
-    virtual void fieldComponents(const double* pos, double* field) override;
+    virtual void fieldComponents(const double* pos, double* field)  override;
     /// Initialize internal cache and pre-computations (called in DetectorImp::addField)
     virtual void initialize() override;
   };

@@ -98,9 +98,9 @@ namespace dd4hep {
       /// Standard constructor
       DigiAttenuatorSequence(const kernel_t& kernel, const std::string& nam);
       /// Initialization callback
-      virtual void initialize();
+      virtual void initialize()  override;
       /// Main functional callback
-      virtual void execute(context_t& context)  const;
+      virtual void execute(context_t& context)  const  override;
     };
   }    // End namespace digi
 }      // End namespace dd4hep

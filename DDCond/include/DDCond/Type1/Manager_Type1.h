@@ -113,7 +113,7 @@ namespace dd4hep {
       //const TypedConditionPool& conditionsPool() const  {  return m_rawPool; }
           
       /// Initialize object and define factories
-      void initialize();
+      void initialize()  override;
 
       /// Register new IOV type if it does not (yet) exist.
       /** Returns (false,pointer) if IOV existed and
@@ -170,7 +170,7 @@ namespace dd4hep {
       virtual RangeConditions getRange(key_type key, const IOV& req_validity)  final;
 #endif
       /// Create empty user pool object
-      virtual std::unique_ptr<UserPool> createUserPool(const IOVType* iovT)  const;
+      virtual std::unique_ptr<UserPool> createUserPool(const IOVType* iovT)  const  override;
 
       /// Prepare all updates for the given keys to the clients with the defined IOV
       /**

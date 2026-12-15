@@ -196,26 +196,26 @@ namespace dd4hep {
       }
 
       /// Access to the parameter type
-      std::string type() const {
+      std::string type() const  override  {
         return TypeName<TYPE>::name();
       }
 
       /// Access to the parameter value in string representation
-      std::string value() const {
+      std::string value() const  override  {
         std::stringstream s;
         s << *_value;
         return s.str();
       }
 
       /// Set the parameter value in string representation
-      void setValue(const std::string& val) {
+      void setValue(const std::string& val)  override  {
         std::stringstream s;
         s << val;
         s >> *_value;
       }
 
       /// Access to the parameter default value in string representation
-      std::string defaultValue() const {
+      std::string defaultValue() const  override  {
         std::stringstream s;
         s << _defaultValue;
         return s.str();
@@ -260,14 +260,14 @@ namespace dd4hep {
       }
 
       /// Access to the parameter type
-      std::string type() const {
+      std::string type() const  override  {
         std::stringstream s;
         s << TypeName<TYPE>::name() << "vec";
         return s.str() ;
       }
 
       /// Access to the parameter value in string representation
-      std::string value() const {
+      std::string value() const  override  {
         std::stringstream s;
         for (const auto& it : *_value )  {
           s << it;
@@ -277,7 +277,7 @@ namespace dd4hep {
       }
 
       /// Set the parameter value in string representation
-      void setValue(const std::string& val) {
+      void setValue(const std::string& val)  override  {
         std::vector<std::string> elements = splitString(val);
         _value->clear();
         for (std::vector<std::string>::const_iterator it = elements.begin(); it != elements.end(); ++it) {
@@ -292,7 +292,7 @@ namespace dd4hep {
       }
 
       /// Access to the parameter default value in string representation
-      std::string defaultValue() const {
+      std::string defaultValue() const  override  {
         std::stringstream s;
         typename std::vector<TYPE>::const_iterator it = _defaultValue.begin();
         for (; it != _defaultValue.end(); ++it) {

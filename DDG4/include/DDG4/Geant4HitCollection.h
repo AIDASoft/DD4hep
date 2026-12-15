@@ -398,11 +398,11 @@ namespace dd4hep {
       /// Constructor
       PositionCompare(const POS& p) : pos(p)  {      }
       /// Comparison function
-      virtual void* operator()(const Geant4HitWrapper& w) const;
+      virtual void* operator()(const Geant4HitWrapper& w)  const  override;
     };
 
     template <typename TYPE, typename POS>
-    void* PositionCompare<TYPE,POS>::operator()(const Geant4HitWrapper& w) const {
+    void* PositionCompare<TYPE,POS>::operator()(const Geant4HitWrapper& w)  const  {
       TYPE* h = w;
       return pos == h->position ? h : 0;
     }

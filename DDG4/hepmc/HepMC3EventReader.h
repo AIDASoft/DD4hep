@@ -38,7 +38,7 @@ namespace dd4hep  {
       virtual ~HEPMC3EventReader() = default;
 
       /// Read an event and fill a vector of Particles and vertices
-      virtual EventReaderStatus readParticles(int event_number, Vertices& vertices, Particles& particles);
+      virtual EventReaderStatus readParticles(int event_number, Vertices& vertices, Particles& particles)  override;
       /// Read an event
       virtual EventReaderStatus readGenEvent(int event_number, HepMC3::GenEvent& genEvent) = 0;
 

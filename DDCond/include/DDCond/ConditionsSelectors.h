@@ -75,9 +75,10 @@ namespace dd4hep {
       template <typename T> struct MapConditionsSelect : public ConditionsSelect  {
         T& mapping;
         MapConditionsSelect(T& o) : mapping(o) {                                     }
-        virtual bool operator()(Condition::Object* o)  const
+        virtual bool operator()(Condition::Object* o)  const  override
         { return mapping.emplace(o->hash,o).second;                                  }
-        virtual size_t size() const  { return mapping.size();                        }
+        virtual size_t size() const    override
+        { return mapping.size();                                                     }
       };
       
       /// Helper to insert objects into a conditions pool
