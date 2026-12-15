@@ -34,9 +34,9 @@ namespace dd4hep {
       /// Default destructor
       virtual ~Geant4ExtraParticles();
       /// Callback to construct processes (uses the G4 particle table)
-      virtual void constructProcess(Constructor& ctor);
+      virtual void constructProcess(Constructor& ctor)  override;
       /// Callback to construct particles
-      virtual void constructParticle(Constructor& ctor);
+      virtual void constructParticle(Constructor& ctor)  override;
 
     private:
       std::string m_pdgfile;    

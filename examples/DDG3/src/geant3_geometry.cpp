@@ -26,38 +26,33 @@
 
 namespace  {
 
-  static UInt_t unique_mat_id = 0xBFFEFEED;
-
+  static UInt_t   unique_mat_id = 0xBFFEFEED;
+  constexpr static int32_t Z_FACTOR = 100;
+  constexpr static double  Z_REL_ACCURRACY = 0.05;
 }
-
-#define Z_FACTOR 100
-#define Z_REL_ACCURRACY  0.05
 
 void geant3_print_mat(TGeoManager& mgr)  {
   TIter next(mgr.GetListOfMaterials());
-  TGeoMaterial *material;
-  while ((material = (TGeoMaterial*)next()))  {
+  while( auto* material = ((TGeoMaterial*)next()) )
     material->Print();
-  }
 }
 
 /// Default constructor
 dd4hep::geant3_geometry::geant3_geometry(Detector& desc)
   : description(desc)
 {
-  TGeoManager&      mgr = description.manager();
-  TGeoElementTable* tab = mgr.GetElementTable();
-  for( int i=0; i<tab->GetNelements(); ++i )  {
-    int iz = tab->GetElement(i)->Z() * Z_FACTOR;
-    this->materials_z[iz] = tab->GetElement(i)->GetName();
+  auto& manager = description.manager();
+  auto* table   = manager.GetElementTable();
+  for( int i=0; i<table->GetNelements(); ++i )  {
+    int iz = table->GetElement(i)->Z() * Z_FACTOR;
+    this->materials_z[iz] = table->GetElement(i)->GetName();
   }
-  TIter next(mgr.GetListOfMaterials());
-  TGeoMaterial *m;
-  while ((m = (TGeoMaterial*)next()))  {
-    int iz = ::round( m->GetZ() * Z_FACTOR );
-    this->materials_z[iz] = m->GetName();
+  TIter next(manager.GetListOfMaterials());
+  while( auto* material = ((TGeoMaterial*)next()) )  {
+    int iz = ::round( material->GetZ() * Z_FACTOR );
+    this->materials_z[iz] = material->GetName();
   }
-  // tab->Print();
+  // table->Print();
 }
 
 /// Default destructor
@@ -82,26 +77,25 @@ dd4hep::geant3_geometry::get_medium(const std::string& name)  const  {
 
 /// Access TGeo material to build volumes
 TGeoMaterial* dd4hep::geant3_geometry::get_material( const std::string& name )  const  {
-  TGeoManager&  mgr = description.manager();
-  TGeoMaterial* mat = mgr.GetMaterial( name.c_str() );
-  if( !mat )   {
+  TGeoManager&  manager  = description.manager();
+  TGeoMaterial* material = manager.GetMaterial( name.c_str() );
+  if( !material )   {
     auto iv = this->material_aliases.find(name);
     if( iv != this->material_aliases.end() )  {
-      mat = mgr.GetMaterial(iv->second.c_str() );
+      material = manager.GetMaterial(iv->second.c_str() );
     }
   }
-  return mat;
+  return material;
 }
 
 /// Access material name with possibility of approximation
 std::pair<bool, std::string>
 dd4hep::geant3_geometry::get_material_z( double Z )  const  {
-  TGeoManager& mgr = description.manager();
-  TIter next(mgr.GetListOfMaterials());
-  TGeoMaterial *material;
   double      zdelta, delta = 1000.0;
   std::string acc;
-  while ((material = (TGeoMaterial*)next()))  {
+
+  TIter next(description.manager().GetListOfMaterials());
+  while( auto* material = ((TGeoMaterial*)next()) )  {
     zdelta = std::abs(Z - material->GetZ());
     if( zdelta/Z < delta ) {
       delta = zdelta/Z;
@@ -174,9 +168,9 @@ void dd4hep::geant3_geometry::add_rotation( int32_t index, const Rotation3D& rot
 
 /// Clone existing material with new name and density
 TGeoMaterial*
-dd4hep::geant3_geometry::clone_material(TGeoMaterial* mat,
-                                        const std::string& name,
-                                        double density)  {
+dd4hep::geant3_geometry::clone_material( TGeoMaterial* mat,
+                                         const std::string& name,
+                                         double density)  {
   if( mat->IsMixture() )  {
     auto* omix = (TGeoMixture*)mat;
     auto* mix  = new TGeoMixture( name.c_str(), omix->GetNelements(), density );
@@ -628,8 +622,7 @@ dd4hep::geant3_geometry::add_placement( int                index,
     Solid  new_solid = this->create_solid( vol.solid()->IsA(), params);
     if( !new_solid.isValid() )  {
       printout(WARNING, "geant3_geometry",
-               "+++ add_placement: Unhandled shape placement with parameters: %s of type %s",
-               volume.c_str(), new_solid->IsA()->GetName() );
+               "+++ add_placement: Unhandled shape placement with parameters: %s", volume.c_str() );
     }
     vol = Volume(volnam, new_solid, mat);
     if( vis.isValid() )  {

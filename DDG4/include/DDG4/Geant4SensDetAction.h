@@ -583,7 +583,7 @@ namespace dd4hep {
       void declareOptionalProperties();
 
       /// Define collections created by this sensitivie action object
-      virtual void defineCollections();
+      virtual void defineCollections()  override;
 
       /// Access the readout object. Note: if m_readoutName is set, the m_readout != m_sensitive.readout()
       Readout readout();

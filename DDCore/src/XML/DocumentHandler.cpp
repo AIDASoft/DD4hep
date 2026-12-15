@@ -86,17 +86,17 @@ namespace dd4hep {
         printout(DEBUG,"DocumentErrorHandler","+++ Destructing the XercesC DOM-XML document error handler....");
       }
       /// Reset errors (Noop)
-      void resetErrors() {
+      void resetErrors()  override  {
       }
       /// Warnings callback. Ignore them
-      void warning(const SAXParseException& /* e */) {
+      void warning(const SAXParseException& /* e */)  override  {
       }
       /// Error handler
-      void error(const SAXParseException& e);
+      void error(const SAXParseException& e)  override;
       /// Fatal error handler
-      void fatalError(const SAXParseException& e);
+      void fatalError(const SAXParseException& e)  override;
       /// Dom Error handler callback
-      virtual bool handleError(const DOMError& domError);
+      virtual bool handleError(const DOMError& domError)  override;
     };
 
     /// Dom Error handler callback
@@ -157,9 +157,12 @@ namespace dd4hep {
         class Resolver : public XMLEntityResolver {
           dd4hepDOMParser* parser;
         public:
+          /// Initializing constructor
           Resolver(dd4hepDOMParser* p) : parser(p) {}
+          /// Default destructor
           virtual ~Resolver() {}
-          virtual InputSource *resolveEntity(XMLResourceIdentifier *id)
+          /// Entity resolution callback
+          virtual InputSource *resolveEntity(XMLResourceIdentifier *id)  override
           {   return parser->read_uri(id);                            }
         };
         Resolver m_resolver;

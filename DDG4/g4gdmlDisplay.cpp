@@ -47,9 +47,9 @@ namespace {
     EmptyPhysicsList()       {                                       }
     ~EmptyPhysicsList()      {                                       }
     // Construct particle and physics process
-    void ConstructParticle() {    G4Geantino::GeantinoDefinition();  }
-    void ConstructProcess()  {    AddTransportation();               }
-    void SetCuts()           {    SetCutsWithDefault();              }
+    void ConstructParticle()  override  {    G4Geantino::GeantinoDefinition();  }
+    void ConstructProcess()   override  {    AddTransportation();               }
+    void SetCuts()            override  {    SetCutsWithDefault();              }
   };
 }
 

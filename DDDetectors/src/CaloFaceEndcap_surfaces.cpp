@@ -58,7 +58,7 @@ namespace{
     void setID( dd4hep::CellID id_val ) { _id = id_val; }
     
     // overwrite to include points inside the inner radius of the endcap 
-    bool insideBounds(const dd4hep::rec::Vector3D& point, double epsilon) const {
+    bool insideBounds(const dd4hep::rec::Vector3D& point, double epsilon) const  override  {
       
       // symmetry=0: cylindrical calorimeter, the surface is a disk of radius _r
       if( _sym == 0 )
@@ -73,7 +73,8 @@ namespace{
     }
 
     /// create outer bounding lines for the given symmetry of the polyhedron
-    virtual std::vector< std::pair<dd4hep::rec::Vector3D, dd4hep::rec::Vector3D> > getLines(unsigned nMax){
+    virtual std::vector< std::pair<dd4hep::rec::Vector3D, dd4hep::rec::Vector3D> >
+    getLines(unsigned nMax)  override  {
       
       std::vector< std::pair<dd4hep::rec::Vector3D, dd4hep::rec::Vector3D> >  lines ;
       
@@ -102,7 +103,7 @@ namespace{
         std::string name( argv[i] , ptr ) ;
         double value = dd4hep::_toDouble(++ptr);
         
-	printout(dd4hep::DEBUG,"DD4hep_CaloFaceEndcapSurfacePlugin", "argument[%d] = %s = %f" , i, name.c_str() , value  ) ;
+        printout(dd4hep::DEBUG,"DD4hep_CaloFaceEndcapSurfacePlugin", "argument[%d] = %s = %f" , i, name.c_str() , value  ) ;
 
         if(      name=="zpos"    ) data.zpos     = value ; 
         else if( name=="radius"  ) data.radius   = value ; 
@@ -111,7 +112,7 @@ namespace{
         else if( name=="systemID") data.systemID   = value ; 
         else if( name=="encoding") data.encoding = ptr ; 
         else {
-	  printout(dd4hep::WARNING,"DD4hep_CaloFaceEndcapSurfacePlugin", "unknown parameter:  %s ", name.c_str() ) ;
+          printout(dd4hep::WARNING,"DD4hep_CaloFaceEndcapSurfacePlugin", "unknown parameter:  %s ", name.c_str() ) ;
         }
       }
     }
@@ -119,7 +120,7 @@ namespace{
   
   /// Install measurement surfaces
   template <typename UserData> 
-    void Installer<UserData>::install(dd4hep::DetElement component, dd4hep::PlacedVolume pv)   {
+    void Installer<UserData>::install(dd4hep::DetElement component, dd4hep::PlacedVolume pv)  {
     
     dd4hep::Volume comp_vol = pv.volume();
     

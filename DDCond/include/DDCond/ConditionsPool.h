@@ -205,20 +205,20 @@ namespace dd4hep {
         return this->registerMany(iov, conditions);
       }
       /// ConditionsMap overload: Add a condition directly to the slice
-      virtual bool insert(DetElement detector, Condition::itemkey_type key, Condition condition) = 0;
+      virtual bool insert(DetElement detector, Condition::itemkey_type key, Condition condition)  override = 0;
 
       /// ConditionsMap overload: Access a single condition
-      virtual Condition get(DetElement detector, Condition::itemkey_type key)  const = 0;
+      virtual Condition get(DetElement detector, Condition::itemkey_type key)  const  override = 0;
       /// No ConditionsMap overload: Access all conditions within a key range in the interval [lower,upper]
       virtual std::vector<Condition> get(Condition::key_type lower,
                                          Condition::key_type upper)  const = 0;
       /// No ConditionsMap overload: Access all conditions within a key range in the interval [lower,upper]
       virtual std::vector<Condition> get(DetElement detector,
                                          Condition::itemkey_type lower,
-                                         Condition::itemkey_type upper)  const = 0;
+                                         Condition::itemkey_type upper)  const  override = 0;
 
       /// ConditionsMap overload: Interface to scan data content of the conditions mapping
-      virtual void scan(const Condition::Processor& processor) const = 0;
+      virtual void scan(const Condition::Processor& processor) const  override = 0;
       /// No ConditionsMap overload: Interface to scan data content of the conditions mapping
       virtual void scan(Condition::key_type lower,
                         Condition::key_type upper,
@@ -227,7 +227,7 @@ namespace dd4hep {
       virtual void scan(DetElement detector,
                         Condition::itemkey_type lower,
                         Condition::itemkey_type upper,
-                        const Condition::Processor& processor) const = 0;
+                        const Condition::Processor& processor) const  override = 0;
 
       /// Prepare user pool for usage (load, fill etc.) according to required IOV
       virtual ConditionsManager::Result prepare(const IOV&                  required, 

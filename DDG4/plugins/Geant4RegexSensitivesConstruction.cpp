@@ -56,7 +56,7 @@ namespace dd4hep {
       /// Default destructor
       virtual ~Geant4RegexSensitivesConstruction();
       /// Sensitives construction callback. Called at "ConstructSDandField()"
-      void constructSensitives(Geant4DetectorConstructionContext* ctxt);
+      void constructSensitives(Geant4DetectorConstructionContext* ctxt)  override;
     };
   }    // End namespace sim
 }      // End namespace dd4hep

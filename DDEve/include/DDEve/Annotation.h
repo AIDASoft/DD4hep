@@ -38,7 +38,7 @@ namespace dd4hep {
     /// Default destructor
     virtual ~Annotation();
     /// Mouse has entered overlay area.
-    virtual Bool_t MouseEnter(TGLOvlSelectRecord& selRec);
+    virtual Bool_t MouseEnter(TGLOvlSelectRecord& selRec)  override;
     /// Default text size
     static float DefaultTextSize();
     /// Default margin for placement in bottom left corner

@@ -161,7 +161,7 @@ namespace {
     }
     virtual ~G4UserRegionInformation() {
     }
-    virtual void Print() const {
+    virtual void Print() const override {
       if (region.isValid())
         printout(DEBUG, "Region", "Name:%s", region.name());
     }
@@ -878,7 +878,10 @@ void* Geant4Converter::handleVolume(const std::string& name, const TGeoVolume* v
       }
       else   {
         g4vol->SetRegion(g4region);
-        g4region->AddRootLogicalVolume(g4vol);
+        // g4vol was just created (see the g4Volumes lookup above), so it cannot be in the
+        // region's root volume list yet: skip Geant4's linear search of that list, which
+        // makes the conversion O(N^2) for regions with many volumes.
+        g4region->AddRootLogicalVolume(g4vol, false);
       }
     }
     G4VisAttributes* g4vattr = vis.isValid()
