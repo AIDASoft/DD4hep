@@ -497,9 +497,8 @@ const std::string& Geant4SensDetActionSequence::hitCollectionName(std::size_t wh
 
 /// Retrieve the hits collection associated with this detector by its serial number
 Geant4HitCollection* Geant4SensDetActionSequence::collection(std::size_t which) const {
-  if (which < m_collections.size()) {
-    int hc_id = m_detector->GetCollectionID(which);
-    Geant4HitCollection* c = (Geant4HitCollection*) m_hce->GetHC(hc_id);
+  if (which < m_collectionIDs.size()) {
+    Geant4HitCollection* c = (Geant4HitCollection*) m_hce->GetHC(m_collectionIDs[which]);
     if (c)
       return c;
     except("The collection index for subdetector %s is wrong!", c_name());
@@ -569,10 +568,12 @@ bool Geant4SensDetActionSequence::processFastSim(const Geant4FastSimSpot* spot, 
  */
 void Geant4SensDetActionSequence::begin(G4HCofThisEvent* hce) {
   m_hce = hce;
+  m_collectionIDs.resize(m_collections.size());
   for (std::size_t count = 0; count < m_collections.size(); ++count) {
     const HitCollection& cr = m_collections[count];
     Geant4HitCollection* col = (*cr.second.second)(name(), cr.first, cr.second.first);
     int id = m_detector->GetCollectionID(count);
+    m_collectionIDs[count] = id;
     m_hce->AddHitsCollection(id, col);
   }
   m_actors(&Geant4Sensitive::begin, m_hce);
