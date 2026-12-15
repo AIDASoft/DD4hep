@@ -276,9 +276,8 @@ namespace dd4hep  {
       // Create an interactive ROOT application
       if ( !args.dry_run ) {
         long result = 0;
-        std::pair<int, char**> a(0,0);
         if ( args.interpreter )   {
-          TRint app(name, &a.first, a.second);
+          TRint app(name, nullptr, nullptr);
           result = args.run(description, name);
           if ( result != EINVAL ) app.Run();
         }
@@ -359,8 +358,7 @@ namespace dd4hep  {
         run_plugin(description,"DD4hep_VolumeManager",0,0);
       }
       if( arguments.interpreter )  {
-        std::pair<int, char**> a(0,0);
-        interpreter.reset(new TRint("geoPluginRun", &a.first, a.second));
+        interpreter.reset(new TRint("geoPluginRun", nullptr, nullptr));
       }
       // Execute plugin
       for( size_t i=0; i < arguments.plugins.size(); ++i )   {
@@ -391,9 +389,8 @@ namespace dd4hep  {
         // Create an interactive ROOT application
         if( !arguments.dry_run ) {
           long result = 0;
-          std::pair<int, char**> a(0,0);
           if( arguments.interpreter )   {
-            TRint app(name, &a.first, a.second);
+            TRint app(name, nullptr, nullptr);
             result = arguments.run(description, name);
             if( result != EINVAL ) app.Run();
           }
