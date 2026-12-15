@@ -20,6 +20,7 @@
 #include <G4VHit.hh>
 
 // C/C++ include files
+#include <unordered_map>
 #include <vector>
 #include <string>
 #include <climits>
@@ -206,7 +207,7 @@ namespace dd4hep {
       /// Hit manipulator
       typedef Geant4HitWrapper::HitManipulator Manip;
       /// Hit key map for fast random lookup
-      typedef std::map<VolumeID, size_t>  Keys;
+      typedef std::unordered_map<VolumeID, size_t>  Keys;
 
       /// Generic class template to compare/select hits in Geant4HitCollection objects
       /**
