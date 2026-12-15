@@ -93,6 +93,7 @@ option(BUILD_TESTING            "Enable and build tests"                        
 option(BUILD_SHARED_LIBS        "If OFF build STATIC Libraries"                 ON)
 option(DD4HEP_SET_RPATH         "Link libraries with built-in RPATH (run-time search path)" ON)
 option(DD4HEP_RELAX_PYVER       "Do not require exact python version match with ROOT" OFF)
+option(DD4HEP_EXTENDED_WARNINGS "Switch on pedantic and paranoid compiler warnings. Default: OFF" OFF)
 #
 OPTION(DD4HEP_BUILD_EXAMPLES    "Build all the examples"                        OFF)
 OPTION(DD4HEP_DEBUG_CMAKE       "Print debugging information for DD4hep CMAKE"  OFF)

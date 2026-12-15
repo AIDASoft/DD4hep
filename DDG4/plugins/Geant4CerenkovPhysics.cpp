@@ -72,7 +72,7 @@ namespace dd4hep {
       /// Default destructor
       virtual ~Geant4CerenkovPhysics() = default;
       /// Callback to construct processes (uses the G4 particle table)
-      virtual void constructProcesses(G4VUserPhysicsList* physics_list)   { 
+      virtual void constructProcesses(G4VUserPhysicsList* physics_list)  override  { 
         this->Geant4PhysicsList::constructProcesses(physics_list);
         info("+++ Constructing: maxNumPhotonsPerStep:%d maxBeta:%f "
              "track secondaries:%s stack photons:%s track secondaries:%s",

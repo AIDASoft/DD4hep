@@ -58,7 +58,7 @@ namespace dd4hep {
       /// Default destructor
       virtual ~Geant4EventSeed();
       /// begin-of-run callback
-      void begin(const G4Run*);
+      void begin(const G4Run*)  override;
       /// begin-of-event callback: seeds based on pre-assigned Geant4 event ID
       void beginEvent(const G4Event*);
       /// prepare-stacking callback: re-seeds after GeneratePrimaries using the final event ID

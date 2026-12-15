@@ -40,14 +40,21 @@ macro(dd4hep_set_compiler_flags)
   include(CheckCXXCompilerFlag)
 
   SET(COMPILER_FLAGS -Wshadow -Wformat-security -Wno-long-long -Wdeprecated -fdiagnostics-color=auto -Wall -Wextra -pedantic )
-
+  #
   # AppleClang/Clang specific warning flags
   if(CMAKE_CXX_COMPILER_ID MATCHES "^(Apple)?Clang$")
     set ( COMPILER_FLAGS ${COMPILER_FLAGS} -Winconsistent-missing-override -Wno-c++1z-extensions -Wheader-hygiene )
   else()
     set ( COMPILER_FLAGS ${COMPILER_FLAGS} -Wno-psabi)
   endif()
-
+  #
+  # Switch on extended warnings if enabled by options
+  IF( DD4HEP_EXTENDED_WARNINGS )
+    set ( COMPILER_FLAGS ${COMPILER_FLAGS} -pedantic -Wall -Wextra -Wsuggest-override -Wformat -Wclass-memaccess )
+    set ( COMPILER_FLAGS ${COMPILER_FLAGS} -Wstringop-truncation -Werror=return-type -Wwrite-strings -Wpointer-arith )
+    set ( COMPILER_FLAGS ${COMPILER_FLAGS} -Woverloaded-virtual  )
+  ENDIF()
+  
   FOREACH( FLAG ${COMPILER_FLAGS} )
     ## meed to replace the minus or plus signs from the variables, because it is passed
     ## as a macro to g++ which causes a warning about no whitespace after macro

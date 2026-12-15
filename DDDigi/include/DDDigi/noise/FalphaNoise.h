@@ -109,7 +109,7 @@ namespace dd4hep {
       template <typename ENGINE> struct random_engine : public random_engine_wrapper {
         ENGINE& engine;
         random_engine(ENGINE& e) : engine(e) {}
-        virtual result_type operator()()   const  {
+        virtual result_type operator()()   const  override  {
           static constexpr double norm = random_engine_wrapper::range() / (double(ENGINE::max() - ENGINE::min()));
           return result_type(double(engine()) * norm);
         }

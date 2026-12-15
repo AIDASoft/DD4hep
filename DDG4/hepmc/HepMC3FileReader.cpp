@@ -105,13 +105,13 @@ namespace dd4hep  {
       virtual ~HEPMC3FileReader() = default;
 
       /// Read an event and fill a vector of MCParticles.
-      virtual EventReaderStatus readGenEvent(int event_number, HepMC3::GenEvent& genEvent);
+      virtual EventReaderStatus readGenEvent(int event_number, HepMC3::GenEvent& genEvent)  override;
       /// skip to event with event_number
-      virtual EventReaderStatus moveToEvent(int event_number);
+      virtual EventReaderStatus moveToEvent(int event_number)  override;
       //virtual EventReaderStatus skipEvent() { return EVENT_READER_OK; }
-      virtual EventReaderStatus setParameters(std::map< std::string, std::string >& parameters);
+      virtual EventReaderStatus setParameters(std::map< std::string, std::string >& parameters)  override;
       /// register the run parameters into an extension for the run context
-      virtual void registerRunParameters();
+      virtual void registerRunParameters()  override;
 
     };
   }

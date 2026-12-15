@@ -52,7 +52,7 @@ namespace dd4hep {
       }
       virtual ~Geant4RunManager()   { }
       /// Enable and install UI messenger
-      virtual void enableUI();
+      virtual void enableUI()  override;
     private:
       /// global range cut for secondary productions
       int m_numThreads;

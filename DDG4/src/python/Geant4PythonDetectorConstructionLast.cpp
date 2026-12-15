@@ -41,7 +41,7 @@ namespace dd4hep {
       /// Default destructor
       virtual ~Geant4PythonDetectorConstructionLast() {}
       /// Geometry construction callback. Called at "Construct()"
-      virtual void constructGeo(Geant4DetectorConstructionContext*)      {
+      virtual void constructGeo(Geant4DetectorConstructionContext*)  override  {
         info("+++ Python setup finished. From now on THREADS ARE ALLOWED!");
         DDPython::allowThreads();
       }

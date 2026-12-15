@@ -93,7 +93,7 @@ namespace dd4hep {
       /// Default destructor
       virtual ~Geant4ScintillationPhysics() = default;
       /// Callback to construct processes (uses the G4 particle table)
-      virtual void constructProcesses(G4VUserPhysicsList* physics_list)   { 
+      virtual void constructProcesses(G4VUserPhysicsList* physics_list)  override  { 
         this->Geant4PhysicsList::constructProcesses(physics_list);
         info("+++ Constructing: yield:%f excitation:%f finite rise-time:%s "
              "stack photons:%s track secondaries:%s",

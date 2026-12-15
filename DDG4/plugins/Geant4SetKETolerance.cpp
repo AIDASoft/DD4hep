@@ -64,7 +64,7 @@ namespace dd4hep {
       virtual ~Geant4SetKETolerance()   {
       }
       /// Callback to call the KETolerance setter
-      virtual void constructProcesses(G4VUserPhysicsList*) {
+      virtual void constructProcesses(G4VUserPhysicsList*)  override  {
 #if G4VERSION_NUMBER >= 1130
         G4PrimaryTransformer::SetKETolerance(m_kETolerance, G4ExceptionSeverity(m_kESeverity));
         printout(INFO, name(), "setting tolerance to %f MeV", m_kETolerance / CLHEP::MeV);

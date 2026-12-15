@@ -65,7 +65,7 @@ namespace dd4hep {
       /// Default destructor
       virtual ~Geant4GeneratorActionInit();
       /// Event generation action callback
-      virtual void operator()(G4Event* event);
+      virtual void operator()(G4Event* event)  override;
       /// Begin-run action callback
       void begin(const G4Run* run);
       /// End-run action callback
