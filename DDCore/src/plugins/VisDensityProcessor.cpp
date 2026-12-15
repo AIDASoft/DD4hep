@@ -42,7 +42,7 @@ namespace dd4hep  {
     /// Default destructor
     virtual ~VisDensityProcessor();
     /// Callback to output PlacedVolume information of an single Placement
-    virtual int operator()(PlacedVolume pv, int level);
+    virtual int operator()(PlacedVolume pv, int level)  override;
   };
 }
 #endif //  DD4HEP_DDCORE_VISDENSITYPROCESSOR_H

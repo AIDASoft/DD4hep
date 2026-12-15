@@ -64,9 +64,11 @@ namespace dd4hep {
       virtual ~PolarGridRPhi2();
 
       /// determine the position based on the cell ID
-      virtual Vector3D position(const CellID& cellID) const;
+      virtual Vector3D position(const CellID& cellID) const  override;
       /// determine the cell ID based on the position
-      virtual CellID cellID(const Vector3D& localPosition, const Vector3D& globalPosition, const VolumeID& volumeID) const;
+      virtual CellID cellID(const Vector3D& localPosition,
+                            const Vector3D& globalPosition,
+                            const VolumeID& volumeID) const  override;
       /// access the grid size in R
       std::vector<double> gridRValues() const {
         return _gridRValues;
@@ -138,7 +140,7 @@ namespace dd4hep {
           -# size in r
           -# size of r*dPhi at the radial centre of the pad
       */
-      virtual std::vector<double> cellDimensions(const CellID& cellID) const;
+      virtual std::vector<double> cellDimensions(const CellID& cellID) const  override;
 
     protected:
       /// the grid boundaries in R

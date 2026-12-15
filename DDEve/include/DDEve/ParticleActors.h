@@ -37,6 +37,7 @@ namespace dd4hep {
    *  \ingroup DD4HEP_EVE
    */
   struct MCParticleCreator : public DDEveParticleActor  {
+  public:
     typedef std::map<std::string,TEveCompound*> Compounds;
     TEveTrackPropagator* propagator {0};
     TEveCompound* particles {0};
@@ -44,7 +45,7 @@ namespace dd4hep {
     double threshold {10e0}; // 10 MeV
     int count {0};
     int lineWidth {4};
-    
+  public:    
     /// Standard initializing constructor
     MCParticleCreator(TEveTrackPropagator* p, TEveCompound* ps, const DisplayConfiguration::Config* cfg);
     /// Access sub-compound by name
@@ -52,7 +53,7 @@ namespace dd4hep {
     /// Access sub-compound by name
     void addCompoundLight(const std::string& name, TEveLine* e);
     /// Action callback of this functor: 
-    virtual void operator()(const DDEveParticle& particle);
+    virtual void operator()(const DDEveParticle& particle)  override;
     /// Close compounds
     void close();
   };
@@ -64,9 +65,11 @@ namespace dd4hep {
    *  \ingroup DD4HEP_EVE
    */
   struct StartVertexCreator : public  DDEveParticleActor {
+  public:
     TEvePointSet* pointset;
     float deposit;
     int count;
+  public:
     /// Standard initializing constructor
     StartVertexCreator(const std::string& collection, size_t length);
     /// Standard initializing constructor
@@ -76,7 +79,7 @@ namespace dd4hep {
     /// Return eve element
     TEveElement* element() const;
     /// Action callback of this functor: 
-    virtual void operator()(const DDEveParticle& particle);
+    virtual void operator()(const DDEveParticle& particle)  override;
   };
 
 } /* End namespace dd4hep   */
