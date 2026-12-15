@@ -148,11 +148,19 @@ void Geant4ParticleHandler::mark(const G4Step* step_value)   {
 
 /// Sensitive type of g4 (cached), or nullptr if g4 is null or not a DDG4 sensitive detector
 const std::string* Geant4ParticleHandler::sensitiveTypeOf(G4VSensitiveDetector* g4)   {
+  if( g4 == nullptr )  {
+    return nullptr;
+  }
+  if( g4 == m_lastSensitive )  {
+    return m_lastSensitiveType;
+  }
   auto [it, inserted] = m_sensitiveTypes.try_emplace(g4, nullptr);
   if( inserted )  {
     if( Geant4ActionSD* sd = dynamic_cast<Geant4ActionSD*>(g4) )
       it->second = &sd->sensitiveType();
   }
+  m_lastSensitive     = g4;
+  m_lastSensitiveType = it->second;
   return it->second;
 }
 

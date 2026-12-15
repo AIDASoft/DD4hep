@@ -127,6 +127,9 @@ namespace dd4hep {
       TrackEquivalents  m_equivalentTracks;
       /// Cache of the sensitive type of each Geant4 sensitive detector (nullptr: not a DDG4 sensitive detector)
       std::unordered_map<const G4VSensitiveDetector*, const std::string*> m_sensitiveTypes;
+      /// Last entry looked up in m_sensitiveTypes (consecutive tracks are mostly in the same SD)
+      const G4VSensitiveDetector* m_lastSensitive     { nullptr };
+      const std::string*          m_lastSensitiveType { nullptr };
 
       /// Recombine particles and associate the to parents with cleanup
       int recombineParents();
