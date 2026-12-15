@@ -241,8 +241,7 @@ namespace  {
     ::fclose(out_file);
     if ( draw )   {
       if ( 0 == gApplication )  {
-        std::pair<int, char**> a(argc,argv);
-        gApplication = new TRint("DD4hepRint", &a.first, a.second);
+        gApplication = new TRint("DD4hepRint", nullptr, nullptr);
         printout(INFO,"DD4hepRint","++ Created ROOT interpreter instance for DD4hepUI.");
       }
       auto* histo = new TH2F("Bfield", "B-Field strength in Tesla",

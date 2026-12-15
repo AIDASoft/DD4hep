@@ -154,9 +154,8 @@ int main(int argc,char** argv)  {
     ++cnt;
   }
   if ( args.interpreter )   {
-    std::pair<int, char**> a(0,0);
     gGeoManager = 0;
-    TRint app("DD4hep", &a.first, a.second);
+    TRint app("DD4hep", nullptr, nullptr);
     app.Run(); // May never return!
   }
   for(auto d : detector_instances)   {

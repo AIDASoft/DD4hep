@@ -819,12 +819,11 @@ dd4hep::geant3_geometry_imp::~geant3_geometry_imp()  {
 namespace alpha  {
 
   void instantiate_dd4hep_geometry(const std::string& compact)  {
-    std::pair<int, char**> arg(0, 0);
     dd4hep::Detector& desc = dd4hep::Detector::getInstance();
 
     desc.fromXML(compact);
     std::cout << "Create ROOT interpreter." << std::endl;
-    gApplication = new TRint("DD4hepRint", &arg.first, arg.second);
+    gApplication = new TRint("DD4hepRint", nullptr, nullptr);
 
     const char* dis_argv[2] = {"-level", "20" };
     desc.apply("DD4hep_GeometryDisplay", sizeof(dis_argv)/sizeof(dis_argv[0]), (char**)dis_argv);

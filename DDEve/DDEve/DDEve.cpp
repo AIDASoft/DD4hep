@@ -39,9 +39,8 @@ int main(int argc, char** argv)    {
       exit(0);
     }
   }
-  std::pair<int, char**> a(0,0);
   const char* config_xml = config.empty() ? 0 : config.c_str();
-  gApplication = new TRint("DDEve", &a.first, a.second);
+  gApplication = new TRint("DDEve", nullptr, nullptr);
   DDEve(config_xml);
   gApplication->Run();
   return 0;

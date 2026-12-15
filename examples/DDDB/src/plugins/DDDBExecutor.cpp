@@ -238,8 +238,7 @@ static long load_xml_dddb(Detector& description, int argc, char** argv) {
       description.apply("DDDB_DetectorConditionDump", 0, 0);
     }
     if ( visualize )   { /// Fire off display
-      pair<int, char**> a(0,0);
-      TRint app("DDDB", &a.first, a.second);
+      TRint app("DDDB", nullptr, nullptr);
       TGeoManager& mgr = description.manager();
       mgr.SetVisLevel(999);
       mgr.SetVisOption(1);
