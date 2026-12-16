@@ -28,13 +28,18 @@ namespace dd4hep {
     class NoSegmentation: public Segmentation {
       public:
         
-        virtual ~NoSegmentation();
+      /// Default destructor
+      virtual ~NoSegmentation();
 
-        NoSegmentation(const std::string& cellEncoding = "");
-        NoSegmentation(const BitFieldCoder* decoder);
+      /// Initializing constructor
+      NoSegmentation(const std::string& cellEncoding = "");
+      /// Initializing constructor
+      NoSegmentation(const BitFieldCoder* decoder);
         
-        virtual Vector3D position(const CellID& cellID) const;
-        virtual CellID cellID(const Vector3D& localPosition, const Vector3D& globalPosition, const VolumeID& volumeID) const;
+      virtual Vector3D position(const CellID& cellID) const  override;
+      virtual CellID cellID(const Vector3D& localPosition,
+                            const Vector3D& globalPosition,
+                            const VolumeID& volumeID) const  override;
 
     };
 

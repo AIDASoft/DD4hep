@@ -165,7 +165,7 @@ namespace {
     /// No assignment
     Installer& operator=(const Installer& copy) = delete;
     /// Install volume information. Default implementation only prints!
-    virtual void install(dd4hep::DetElement component, dd4hep::PlacedVolume pv);
+    virtual void install(dd4hep::DetElement component, dd4hep::PlacedVolume pv)  override;
     /// Try to handle surface using the surface cache
     bool handleUsingCache(dd4hep::DetElement comp, dd4hep::Volume vol)  const;
     /// Add a new surface to the surface manager and the local cache

@@ -78,7 +78,7 @@ namespace dd4hep {
       /// Standard constructor
       DigiStoreDump(const DigiKernel& kernel, const std::string& nam);
       /// Main functional callback
-      virtual void execute(context_t& context)  const;
+      virtual void execute(context_t& context)  const  override;
     };
   }    // End namespace digi
 }      // End namespace dd4hep

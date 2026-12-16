@@ -77,9 +77,9 @@ namespace dd4hep {
       /// Set the field initialization command
       void setWorkerSetup(PyObject* callable, PyObject* args);
       /// Callback function to build setup for the MT worker thread
-      virtual void build()  const;
+      virtual void build()  const  override;
       /// Callback function to build setup for the MT master thread
-      virtual void buildMaster()  const;
+      virtual void buildMaster()  const  override;
     };
   }    // End namespace sim
 }      // End namespace dd4hep

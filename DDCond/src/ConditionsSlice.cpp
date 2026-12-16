@@ -159,12 +159,17 @@ void ConditionsSlice::scan(DetElement         detector,
 namespace  {
   
   struct SliceOper  : public dd4hep::ConditionsSelect  {
+  public:
     ConditionsContent& content;
+    
+  public:
+    /// Initializing constructor
     SliceOper(ConditionsContent& c) : content(c) {}
     void operator()(const ConditionsIOVPool::Elements::value_type& v)    {
       v.second->select_all(*this);
     }
-    bool operator()(dd4hep::Condition::Object* c)  const  {
+    /// Operator callback
+    bool operator()(dd4hep::Condition::Object* c)  const  override  {
       if ( 0 == (c->flags&dd4hep::Condition::DERIVED) )   {
 #if !defined(DD4HEP_MINIMAL_CONDITIONS)
         content.addLocation(c->hash,c->address);
@@ -174,7 +179,9 @@ namespace  {
       return true;
     }
     /// Return number of conditions selected
-    virtual size_t size()  const { return content.conditions().size(); }
+    virtual size_t size()  const  override  {
+      return content.conditions().size();
+    }
   };
 }
 

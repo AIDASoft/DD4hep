@@ -373,6 +373,8 @@ namespace dd4hep {
 
       /// Hit collection creators
       HitCollections          m_collections;
+      /// Geant4 hit collection identifiers of m_collections, set at the start of each event
+      std::vector<int>        m_collectionIDs;
       /// Reference to the sensitive detector element
       SensitiveDetector       m_sensitive;
       /// Reference to G4 sensitive detector
@@ -581,7 +583,7 @@ namespace dd4hep {
       void declareOptionalProperties();
 
       /// Define collections created by this sensitivie action object
-      virtual void defineCollections();
+      virtual void defineCollections()  override;
 
       /// Access the readout object. Note: if m_readoutName is set, the m_readout != m_sensitive.readout()
       Readout readout();

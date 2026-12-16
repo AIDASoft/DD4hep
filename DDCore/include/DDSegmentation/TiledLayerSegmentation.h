@@ -46,10 +46,11 @@ namespace dd4hep {
       virtual ~TiledLayerSegmentation();
 
       /// determine the position based on the cell ID
-      virtual Vector3D position(const CellID& cellID) const;
+      virtual Vector3D position(const CellID& cellID) const  override;
       /// determine the cell ID based on the position
-      virtual CellID cellID(const Vector3D& localPosition, const Vector3D& globalPosition,
-                            const VolumeID& volumeID) const;
+      virtual CellID cellID(const Vector3D& localPosition,
+                            const Vector3D& globalPosition,
+                            const VolumeID& volumeID) const  override;
 
       /// access the default grid size in X
       double gridSizeX() const {

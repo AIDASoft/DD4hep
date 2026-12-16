@@ -52,14 +52,14 @@ namespace {
     G4VUserPhysicsList*              phys;
     ParticlePhysics(Geant4PhysicsListActionSequence* s, G4VUserPhysicsList* p) : seq(s), phys(p)  { }
     virtual ~ParticlePhysics() = default;
-    virtual void ConstructProcess()  {
+    virtual void ConstructProcess()  override  {
       seq->constructProcesses(phys);
       if ( seq->transportation() )   {
         MyPhysics* ph = (MyPhysics*)phys;
         ph->AddTransportation();
       }
     }
-    virtual void ConstructParticle()  {
+    virtual void ConstructParticle()  override  {
       seq->constructParticles(phys);
     }
   };

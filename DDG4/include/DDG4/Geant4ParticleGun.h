@@ -64,14 +64,14 @@ namespace dd4hep {
       /// Shot number in sequence
       int m_shotNo;
       /// Particle modification. Caller presets defaults to: ( direction = m_direction, momentum = [m_momentumMin, m_momentumMax])
-      virtual void getParticleDirection(int, ROOT::Math::XYZVector& direction, double& momentum) const;
+      virtual void getParticleDirection(int, ROOT::Math::XYZVector& direction, double& momentum) const  override;
     public:
       /// Standard constructor
       Geant4ParticleGun(Geant4Context* context, const std::string& name);
       /// Default destructor
       virtual ~Geant4ParticleGun();
       /// Callback to generate primary particles
-      virtual void operator()(G4Event* event);
+      virtual void operator()(G4Event* event)  override;
     };
   }    // End namespace sim
 }      // End namespace dd4hep

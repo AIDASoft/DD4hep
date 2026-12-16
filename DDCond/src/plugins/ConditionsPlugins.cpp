@@ -245,7 +245,7 @@ static int ddcond_detelement_dump(Detector& description, int argc, char** argv) 
     /// Default destructor
     virtual ~Actor()   {    }
     /// Dump method.
-    virtual int operator()(DetElement de,int level)  const  {
+    virtual int operator()(DetElement de,int level)  const  override  {
       const DetElement::Children& children = de.children();
       PlacedVolume place = de.placement();
       char sens = place.volume().isSensitive() ? 'S' : ' ';
