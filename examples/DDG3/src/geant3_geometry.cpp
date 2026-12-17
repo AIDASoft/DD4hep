@@ -654,47 +654,47 @@ dd4hep::geant3_geometry::add_placement( int                index,
 dd4hep::Solid
 dd4hep::geant3_geometry::create_solid( const TClass* typ, const params_t& p)  {
   Solid  solid;
-  double cm = units::cm;
+  double g3cm = units::cm;
   double dg = units::degree;
 
   if( typ == TGeoTubeSeg::Class() && p.size() == 3 )  {
-    solid = Tube( p[0]*cm, p[1]*cm, p[2]*cm );
+    solid = Tube( p[0]*g3cm, p[1]*g3cm, p[2]*g3cm );
   }
   else if( typ == TGeoTubeSeg::Class() && p.size() == 5 )  {
-    solid = Tube( p[0]*cm, p[1]*cm, p[2]*cm, p[3]*dg, p[4]*dg );
+    solid = Tube( p[0]*g3cm, p[1]*g3cm, p[2]*g3cm, p[3]*dg, p[4]*dg );
   }
   else if( typ == TGeoCone::Class() )  {
-    solid = Cone( p[0]*cm, p[1]*cm, p[2]*cm, p[3]*cm, p[4]*cm );
+    solid = Cone( p[0]*g3cm, p[1]*g3cm, p[2]*g3cm, p[3]*g3cm, p[4]*g3cm );
   }
   else if( typ == TGeoConeSeg::Class() )  {
-    solid = ConeSegment( p[0]*cm, p[1]*cm, p[2]*cm, p[3]*cm, p[4]*cm, p[5]*dg, p[6]*dg );
+    solid = ConeSegment( p[0]*g3cm, p[1]*g3cm, p[2]*g3cm, p[3]*g3cm, p[4]*g3cm, p[5]*dg, p[6]*dg );
   }
   else if( typ == TGeoHype::Class() )  {
-    solid = Hyperboloid( p[0]*cm, p[3]*dg, p[1]*cm, p[3]*dg, p[2]*cm );
+    solid = Hyperboloid( p[0]*g3cm, p[3]*dg, p[1]*g3cm, p[3]*dg, p[2]*g3cm );
   }
   else if( typ == TGeoSphere::Class() )  {
-    solid = Sphere( p[0]*cm, p[1]*cm, p[2]*dg, p[3]*dg, p[4]*dg, p[5]*dg );
+    solid = Sphere( p[0]*g3cm, p[1]*g3cm, p[2]*dg, p[3]*dg, p[4]*dg, p[5]*dg );
   }                
   else if( typ == TGeoTrd1::Class() )  {
-    solid = Trd1( p[0]*cm, p[1]*cm, p[2]*cm, p[3]*cm );
+    solid = Trd1( p[0]*g3cm, p[1]*g3cm, p[2]*g3cm, p[3]*g3cm );
   }
   else if( typ == TGeoTrd2::Class() )  {
-    solid = Trd2( p[0]*cm, p[1]*cm, p[2]*cm, p[3]*cm, p[4]*cm );
+    solid = Trd2( p[0]*g3cm, p[1]*g3cm, p[2]*g3cm, p[3]*g3cm, p[4]*g3cm );
   }
   else if( typ == TGeoTrap::Class() )  {
-    solid = Trap( p[0]*cm, p[1]*dg, p[2]*dg, p[3]*dg, p[4]*cm, p[5]*cm,
-                  p[6]*dg, p[7]*dg, p[8]*cm, p[9]*cm, p[10]*dg );
+    solid = Trap( p[0]*g3cm, p[1]*dg, p[2]*dg, p[3]*dg, p[4]*g3cm, p[5]*g3cm,
+                  p[6]*dg, p[7]*dg, p[8]*g3cm, p[9]*g3cm, p[10]*dg );
   }
   else if( typ == TGeoPara::Class() )  {
-    solid = Solid(new TGeoPara( "para", p[0]*cm, p[1]*cm, p[2]*cm, p[3], p[4], p[5] ));
+    solid = Solid(new TGeoPara( "para", p[0]*g3cm, p[1]*g3cm, p[2]*g3cm, p[3], p[4], p[5] ));
   }
   else if( typ == TGeoPcon::Class() )  {
     std::vector<double> dz, rmin, rmax;
     int nz = int(p[2]);
     for( int i=0; i<nz; ++i )  {
-      dz.push_back(   p[3+i*3]*cm );
-      rmin.push_back( p[4+i*3]*cm );
-      rmax.push_back( p[5+i*3]*cm );
+      dz.push_back(   p[3+i*3]*g3cm );
+      rmin.push_back( p[4+i*3]*g3cm );
+      rmax.push_back( p[5+i*3]*g3cm );
     }
     solid = Polycone(p[0]*dg, p[1]*dg, rmin, rmax, dz);
   }
@@ -702,14 +702,14 @@ dd4hep::geant3_geometry::create_solid( const TClass* typ, const params_t& p)  {
     std::vector<double> dz, rmin, rmax;
     int nz = int(p[2]);
     for( int i=0; i<nz; ++i )  {
-      dz.push_back(   p[3+i*3]*cm );
-      rmin.push_back( p[4+i*3]*cm );
-      rmax.push_back( p[5+i*3]*cm );
+      dz.push_back(   p[3+i*3]*g3cm );
+      rmin.push_back( p[4+i*3]*g3cm );
+      rmax.push_back( p[5+i*3]*g3cm );
     }
     solid = Polyhedra(nz, p[0]*dg, p[1]*dg, dz, rmin, rmax );
   }
   else if( typ == TGeoBBox::Class() )  {
-    solid = Box( p[0]*cm, p[1]*cm, p[2]*cm );
+    solid = Box( p[0]*g3cm, p[1]*g3cm, p[2]*g3cm );
   }
   return solid;
 }
