@@ -4,7 +4,7 @@
         title="DiskTracker"
         author="DD4hep"
         status="test">
-    <comment>minimal compact file used to test the DD4hep_DiskTracker layer and slice dimensions</comment>
+    <comment>minimal compact file used to test the DD4hep_DiskTracker_v2 layer and slice dimensions</comment>
   </info>
 
   <define>
@@ -36,10 +36,11 @@
   </materials>
 
   <detectors>
-    <detector name="Disks" type="DD4hep_DiskTracker" id="1" reflect="false">
+    <detector name="Disks" type="DD4hep_DiskTracker_v2" id="1" reflect="false">
       <layer id="1" inner_r="10*cm" outer_r="20*cm" inner_z="100*mm">
         <slice material="Silicon" thickness="1*mm"/>
         <slice material="Air"     thickness="3*mm"/>
+        <slice material="Silicon" thickness="2*mm"/>
       </layer>
     </detector>
   </detectors>

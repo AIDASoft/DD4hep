@@ -12,9 +12,15 @@
 //==========================================================================
 //
 // Specialized generic detector constructor
-// 
+//
+// OBSOLETE: this constructor passes the full layer and slice thicknesses
+// to Tube, which takes half lengths, and places every slice of a layer at
+// the same z. It is kept unchanged so that existing geometries do not
+// change silently. Use DD4hep_DiskTracker_v2 instead.
+//
 //==========================================================================
 #include "DD4hep/DetFactoryHelper.h"
+#include "DD4hep/Printout.h"
 
 using namespace std;
 using namespace dd4hep;
@@ -24,6 +30,10 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   xml_det_t  x_det     = e;
   Material   air       = description.air();
   string     det_name  = x_det.nameStr();
+  printout(WARNING,"DD4hep_DiskTracker",
+           "+++ %s: DD4hep_DiskTracker is obsolete: its layers and slices are twice "
+           "as thick as specified and the slices of a layer overlap. "
+           "Use DD4hep_DiskTracker_v2.",det_name.c_str());
   bool       reflect   = x_det.reflect();
   DetElement sdet(det_name,x_det.id());
   Assembly   assembly(det_name);
@@ -43,7 +53,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
       double thickness = xml_comp_t(j).thickness();
       layerWidth += thickness;
     }
-    Tube    l_tub(rmin,rmax,layerWidth * 0.5,2*M_PI);
+    Tube    l_tub(rmin,rmax,layerWidth,2*M_PI);
     Volume  l_vol(l_nam,l_tub,air);
     l_vol.setVisAttributes(description,x_layer.visStr());
     for(xml_coll_t j(x_layer,_U(slice)); j; ++j, ++s_num)  {
@@ -51,7 +61,7 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
       double thick = x_slice.thickness();
       Material mat = description.material(x_slice.materialStr());
       string s_nam = l_nam+_toString(s_num,"_slice%d");
-      Volume s_vol(s_nam, Tube(rmin,rmax,thick * 0.5), mat);
+      Volume s_vol(s_nam, Tube(rmin,rmax,thick), mat);
         
       if ( x_slice.isSensitive() ) {
         sens.setType("tracker");
@@ -60,7 +70,6 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
       s_vol.setAttributes(description,x_slice.regionStr(),x_slice.limitsStr(),x_slice.visStr());
       pv = l_vol.placeVolume(s_vol,Position(0,0,z-zmin-layerWidth/2+thick/2));
       pv.addPhysVolID("slice",s_num);
-      z += thick;
     }
 
     DetElement layer(sdet,l_nam+"_pos",l_num);
