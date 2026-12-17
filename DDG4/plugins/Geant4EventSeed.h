@@ -52,8 +52,6 @@ namespace dd4hep {
       unsigned int m_runID;
       std::string m_type;
       bool m_initialised;
-      /// Geant4 event ID used for the last seed of the generation of the primaries
-      int m_primariesEventID;
     public:
       /// Standard constructor with initializing arguments
       Geant4EventSeed(Geant4Context*, const std::string& );
@@ -67,19 +65,21 @@ namespace dd4hep {
       void prepareEvent(G4StackManager*);
       /// generatePrimaries callback
       void setSeedForPrimaries(const G4Event*);
-      /// seed the primaries again if the event ID changed since the last seed (see Geant4EventSeedPrimaries)
-      void reseedPrimaries(const G4Event*);
       /// set the seed function, called from other callbacks; the stream distinguishes the seeds set for repeated calls to setSeed during an event
       void setSeed(const G4Event*, bool checkForParameters = true, unsigned int stream = 0);
     };
 
-    /// Generator action to run after an input action, before the actions using random numbers (vertex smearing)
+    /// Generator action to seed the actions that follow it in the generation (e.g. the vertex smearing of an input)
     /**
-     *  An input action (Geant4InputAction) sets the event ID to the number of the event read from the file. In
-     *  multi-threading this is not the event ID used by Geant4EventSeed to seed the primaries, at the beginning of the
-     *  generation: the worker that gets the event ID m reads the next event n of the file, so the vertex smearing of
-     *  the event n would depend on the scheduling of the threads. This action seeds the primaries again with the
-     *  event ID set by the input, if it changed, so that the generation is the same for any number of threads.
+     *  Geant4EventSeed seeds the generation of the primaries at its beginning, with the Geant4 event ID. An input
+     *  action (Geant4InputAction) then sets the event ID to the number of the event read from the file: in
+     *  multi-threading the worker that gets the event ID m reads the next event n of the file, so the random numbers
+     *  used after the input (e.g. by the vertex smearing) would depend on the scheduling of the threads. Placed after
+     *  the input, this action seeds them again with the event ID set by the input, with its own stream, so that they
+     *  are the same for any number of threads and do not depend on the random numbers used before. The seed is
+     *  computed by the Geant4EventSeed run action, with the stream of this action: it must differ from those of the
+     *  run action (0 for the simulation, 1 for the beginning of the generation), and between the actions of
+     *  different inputs, whose events may have the same event ID.
      *
      *  \ingroup DD4HEP_SIMULATION
      */
@@ -87,6 +87,8 @@ namespace dd4hep {
     protected:
       /// Property: name of the Geant4EventSeed run action
       std::string m_seederName;
+      /// Property: stream of the seed (at least 2)
+      int m_stream;
       /// The Geant4EventSeed run action, found at the first event
       Geant4EventSeed* m_seeder;
     public:
