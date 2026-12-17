@@ -47,7 +47,7 @@ namespace dd4hep  {
       /// Read an event and fill a vector of MCParticles.
       virtual EventReaderStatus readParticles(int event_number,
                                               Vertices& vertices,
-                                              std::vector<Particle*>& particles);
+                                              std::vector<Particle*>& particles)  override;
       /// Read an event and return a LCCollectionVec of MCParticles.
       /// Implementations set particles to a CollectionOwner whose deleter reflects
       /// ownership: a no-op if the collection is owned by the reader, or delete if

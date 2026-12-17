@@ -59,9 +59,11 @@ namespace dd4hep {
       void setup();
 
       /// determine the position based on the cell ID
-      virtual Vector3D position(const CellID& cellID) const;
+      virtual Vector3D position(const CellID& cellID) const  override;
       /// determine the cell ID based on the position
-      virtual CellID cellID(const Vector3D& localPosition, const Vector3D& globalPosition, const VolumeID& volumeID) const;
+      virtual CellID cellID(const Vector3D& localPosition,
+                            const Vector3D& globalPosition,
+                            const VolumeID& volumeID) const  override;
 
       // set size of megatile in X,Y
       void setMegaTileSizeXY(double x, double y) {
@@ -108,7 +110,7 @@ namespace dd4hep {
         _yId = fieldName;
       }
 
-      virtual std::vector<double> cellDimensions(const CellID& cellID) const;
+      virtual std::vector<double> cellDimensions(const CellID& cellID) const  override;
       virtual std::vector<double> cellDimensions(const unsigned int ilayer, const unsigned int iwafer) const;
 
       int getUnifNCellsX() {return _unif_nCellsX;}

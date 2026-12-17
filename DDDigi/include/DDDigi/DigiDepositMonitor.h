@@ -76,25 +76,25 @@ namespace dd4hep {
       using deposit_t = std::pair<CellID, EnergyDeposit>;
 
       std::function<void(std::size_t, std::size_t )> count_shift_monitor
-	{ [](std::size_t, std::size_t) {} };
+        { [](std::size_t, std::size_t) {} };
       std::function<void(const deposit_t& , double )> time_shift_monitor
-	{ [](const deposit_t&, double) {} };
+        { [](const deposit_t&, double) {} };
       std::function<void(const deposit_t& , double )> energy_shift_monitor
-	{ [](const deposit_t&, double) {} };
+        { [](const deposit_t&, double) {} };
       std::function<void(const deposit_t& , const Position&, const Position& )> position_shift_monitor
-	{ [](const deposit_t&, const Position&, const Position&) {} };
+        { [](const deposit_t&, const Position&, const Position&) {} };
 
       template <typename T> void declare_monitor_time(T* object, void (T::*pmf)(const deposit_t& , double))   {
-	time_shift_monitor = std::bind(pmf, object, std::placeholders::_1, std::placeholders::_2);
+        time_shift_monitor = std::bind(pmf, object, std::placeholders::_1, std::placeholders::_2);
       }
       template <typename T> void declare_monitor_energy(T* object, void (T::*pmf)(const deposit_t& , double))   {
-	energy_shift_monitor = std::bind(pmf, object, std::placeholders::_1, std::placeholders::_2);
+        energy_shift_monitor = std::bind(pmf, object, std::placeholders::_1, std::placeholders::_2);
       }
       template <typename T> void declare_monitor_count(T* object, void (T::*pmf)(std::size_t, std::size_t))   {
-	count_shift_monitor = std::bind(pmf, object, std::placeholders::_1, std::placeholders::_2);
+        count_shift_monitor = std::bind(pmf, object, std::placeholders::_1, std::placeholders::_2);
       }
       template <typename T> void declare_monitor_position(T* object, void (T::*pmf)(const deposit_t& , const Position&, const Position&))   {
-	position_shift_monitor = std::bind(pmf, object, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3);
+        position_shift_monitor = std::bind(pmf, object, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3);
       }
 
     protected:
@@ -109,28 +109,28 @@ namespace dd4hep {
 
       /// Book 1D histogram and register it to the kernel for output handling
       Histo1D book1D(const std::string& name, const std::string& title,
-		     std::size_t nbin_x, double min_x, double max_x);
+                     std::size_t nbin_x, double min_x, double max_x);
 
       /// Book 1D histogram and register it to the kernel for output handling
       Histo2D book2D(const std::string& name, const std::string& title,
-		     std::size_t nbin_x, double min_x, double max_x,
-		     std::size_t nbin_y, double min_y, double max_y);
+                     std::size_t nbin_x, double min_x, double max_x,
+                     std::size_t nbin_y, double min_y, double max_y);
 
     public:
       /// Standard constructor
       DigiDepositMonitor(const kernel_t& kernel, const std::string& name);
 
       inline void time_shift(const deposit_t& deposit, double change)    {
-	time_shift_monitor(deposit, change);
+        time_shift_monitor(deposit, change);
       }
       inline void energy_shift(const deposit_t& deposit, double change)    {
-	energy_shift_monitor(deposit, change);
+        energy_shift_monitor(deposit, change);
       }
       inline void position_shift(const deposit_t& deposit, const Position& position, const Position& change)   {
-	position_shift_monitor(deposit, position, change);
+        position_shift_monitor(deposit, position, change);
       }
       inline void count_shift(std::size_t start_value, std::size_t change)   {
-	count_shift_monitor(start_value, change);
+        count_shift_monitor(start_value, change);
       }
     };
 
@@ -155,7 +155,7 @@ namespace dd4hep {
       Histo1D  m_deltas     { nullptr };
 
       /// Initializing function: overload for sub-classes to e.g. book histograms
-      virtual void initialize();
+      virtual void initialize()  override;
 
       /// Fill the monitoring histograms
       void monitor_time_shift(const deposit_t& deposit, double change);
@@ -185,7 +185,7 @@ namespace dd4hep {
       Histo1D m_deltas     { nullptr };
 
       /// Initializing function: overload for sub-classes to e.g. book histograms
-      virtual void initialize();
+      virtual void initialize()  override;
 
       /// Fill the monitoring histograms
       void monitor_energy_shift(const deposit_t& deposit, double change);
@@ -216,7 +216,7 @@ namespace dd4hep {
       Histo1D m_deltas     { nullptr };
 
       /// Initializing function: overload for sub-classes to e.g. book histograms
-      virtual void initialize();
+      virtual void initialize()  override;
 
       /// Fill the monitoring histograms
       void monitor_position_shift(const deposit_t& deposit, const Position& position, const Position& change);

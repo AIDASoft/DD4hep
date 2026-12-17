@@ -126,8 +126,8 @@ namespace {
   public:
     Geant4ChannelingPhysics() = default;
     virtual ~Geant4ChannelingPhysics() = default;
-    virtual void ConstructParticle()  {}
-    virtual void ConstructProcess()   {
+    virtual void ConstructParticle()  override  { }
+    virtual void ConstructProcess()   override  {
       G4Channeling* channeling = new G4Channeling();
       auto* iter = G4ParticleTable::GetParticleTable()->GetIterator();
       iter->reset();

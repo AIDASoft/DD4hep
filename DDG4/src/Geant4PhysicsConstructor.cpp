@@ -34,7 +34,7 @@ namespace  {
     /// Default destructor
     virtual ~ConstructorImp() {}
     /// Access to a fresh (resetted) instance of the particle table iterator
-    G4ParticleTable::G4PTblDicIterator* particleIterator()  const   {
+    G4ParticleTable::G4PTblDicIterator* particleIterator()  const  override  {
       G4ParticleTable::G4PTblDicIterator* iter;
 
 #if G4VERSION_NUMBER >= 1030
@@ -49,11 +49,11 @@ namespace  {
       return iter;
     }
     /// G4VPhysicsConstructor overload: This method will be invoked in the Construct() method. 
-    virtual void ConstructParticle()   {
+    virtual void ConstructParticle()  override  {
       ctor->constructParticle(*this);
     }
     /// G4VPhysicsConstructor overload: This method will be invoked in the Construct() method.
-    virtual void ConstructProcess()   {
+    virtual void ConstructProcess()  override  {
       ctor->constructProcess(*this);
     }
   };

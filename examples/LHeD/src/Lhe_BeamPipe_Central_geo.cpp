@@ -52,11 +52,12 @@ public:
   void setID( dd4hep::CellID id ) { _id = id ;
   }
   // overwrite to include points inside the inner radius of the barrel
-  bool insideBounds(const rec::Vector3D& point, double epsilon) const {
+  bool insideBounds(const rec::Vector3D& point, double epsilon) const  override  {
     return ( std::abs( point.rho() - origin().rho() ) < epsilon && std::abs( point.z() ) < _half_length ) ;
   }
 
-  virtual std::vector< std::pair<rec::Vector3D, rec::Vector3D> > getLines(unsigned nMax=100){
+  virtual std::vector< std::pair<rec::Vector3D, rec::Vector3D> >
+  getLines(unsigned nMax=100)  override  {
 
     std::vector< std::pair<rec::Vector3D, rec::Vector3D> >  lines ;
 

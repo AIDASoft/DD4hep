@@ -88,7 +88,7 @@ namespace dd4hep {
       /// Default destructor
       virtual ~Geant4FieldTrackingSetupAction() {}
       /// Phase action callback
-      void operator()();
+      void operator()()  override;
     };
 
     /// Detector construction action to perform the setup of the Geant4 tracking in magnetic fields
@@ -113,7 +113,7 @@ namespace dd4hep {
       virtual ~Geant4FieldTrackingConstruction() {}
 
       /// Detector construction callback
-      void constructField(Geant4DetectorConstructionContext *ctxt);
+      void constructField(Geant4DetectorConstructionContext *ctxt)  override;
 
     };
   }    // End namespace sim

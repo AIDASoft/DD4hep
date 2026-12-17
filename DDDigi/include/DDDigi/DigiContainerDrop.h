@@ -72,7 +72,7 @@ namespace dd4hep {
       DigiContainerDrop(const kernel_t& kernel, const std::string& name);
 
       /// Main functional callback
-      virtual void execute(context_t& context)  const;
+      virtual void execute(context_t& context)  const  override;
     };
   }    // End namespace digi
 }      // End namespace dd4hep

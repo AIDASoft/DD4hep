@@ -53,12 +53,12 @@ namespace {
 /// Default constructor
 detail::GeoHandler::GeoHandler()  {
   m_data = new std::map<int, std::vector<const TGeoNode*> >();
-  m_set_data = new std::map<int, std::set<const TGeoNode*> >();
+  m_set_data = new std::map<int, std::unordered_set<const TGeoNode*> >();
 }
 
 /// Initializing constructor
 detail::GeoHandler::GeoHandler(std::map<int, std::vector<const TGeoNode*> >* ptr,
-                std::map<int, std::set<const TGeoNode*> >* ptr_set,
+                std::map<int, std::unordered_set<const TGeoNode*> >* ptr_set,
                 std::map<const TGeoNode*, std::vector<TGeoNode*> >* daus)
   : m_data(ptr), m_set_data(ptr_set), m_daughters(daus)
 {
@@ -80,7 +80,7 @@ std::map<int, std::vector<const TGeoNode*> >* detail::GeoHandler::release() {
   std::map<int, std::vector<const TGeoNode*> >* d = m_data;
   m_data = nullptr;
 
-  /// the std::set container (for lookup purpose) is not needed anymore, so delete it
+  /// the std::unordered_set container (for lookup purpose) is not needed anymore, so delete it
   /// the container is always present since the call of the constructor
   /// we never expect to call release() twice (will release nullptr)
   delete m_set_data;
