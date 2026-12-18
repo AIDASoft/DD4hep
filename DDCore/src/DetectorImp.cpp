@@ -279,6 +279,29 @@ void* DetectorImp::userExtension(unsigned long long int key, bool alert) const {
   return m_extensions.extension(key,alert);
 }
 
+namespace {
+  const char* voxelizationSourceName(int source)  {
+    switch(source)  {
+    case 0:  return "the application's default";
+    case 1:  return "the compact file";
+    case 2:  return "the user";
+    default: return "default";
+    }
+  }
+}
+
+/// Set ROOT voxelization on or off for the given source
+void DetectorImp::setRootVoxelization(bool value, RootVoxelizationSource source)  {
+  m_rootVoxelization[static_cast<int>(source)] = value ? 1 : 0;
+}
+
+/// ROOT voxelization setting in effect (default: on)
+bool DetectorImp::rootVoxelization() const  {
+  for( int i = 2; i >= 0; --i )
+    if( m_rootVoxelization[i] >= 0 ) return m_rootVoxelization[i] == 1;
+  return true;
+}
+
 /// Access flag to steer the detail of building of the geometry/detector description
 DetectorBuildType DetectorImp::buildType() const {
   std::lock_guard<std::recursive_mutex> lock(s_detector_apply_lock);
@@ -718,6 +741,14 @@ void DetectorImp::endDocument(const char* option)  {
   std::lock_guard<std::recursive_mutex> lock(s_detector_apply_lock);
   opt.ToLower();
   if ( opt.Contains("close") && !mgr->IsClosed() )  {
+    // Option "nv" comes from the compact file
+    if( opt.Contains("nv") )  {
+      int& compact = m_rootVoxelization[static_cast<int>(RootVoxelizationSource::CompactFile)];
+      if( compact == 1 )
+        printout(WARNING,"Detector","++ Option \"nv\" ignored: the compact file sets rootVoxelization=\"true\".");
+      else
+        compact = 0;
+    }
 #if 0
     Region trackingRegion("TrackingRegion");
     trackingRegion.setThreshold(1);
@@ -735,10 +766,23 @@ void DetectorImp::endDocument(const char* option)  {
     // Since we allow now for anonymous shapes,
     // we will rename them to use the name of the volume they are assigned to
     if( opt.Contains("i")  ) clopt += "i";
-    if( opt.Contains("nv") ) clopt += "nv";
+    int source = -1;
+    for( int i = 2; i >= 0 && source < 0; --i )
+      if( m_rootVoxelization[i] >= 0 ) source = i;
+    const bool voxelize = rootVoxelization();
+    if( !voxelize ) clopt += "nv";
+    const int user = m_rootVoxelization[static_cast<int>(RootVoxelizationSource::User)];
+    const int compact = m_rootVoxelization[static_cast<int>(RootVoxelizationSource::CompactFile)];
+    if( user >= 0 && compact >= 0 && user != compact )  {
+      printout(WARNING,"Detector","++ ROOT voxelization %s by the user, although the compact file sets it %s.",
+               user ? "switched on" : "switched off", compact ? "on" : "off");
+    }
     (clopt.Length()>0) ? mgr->CloseGeometry(clopt) : mgr->CloseGeometry();
-    if( clopt.Contains("nv") )  {
-      printout(INFO,"Detector","++ Geometry voxelization is disabled.");
+    if( !voxelize )  {
+      printout(INFO,"Detector","++ Geometry voxelization is disabled (decided by %s).", voxelizationSourceName(source));
+    }
+    else if( source >= 0 )  {
+      printout(INFO,"Detector","++ Geometry voxelization is enabled (decided by %s).", voxelizationSourceName(source));
     }
     PlacedVolume pv = mgr->GetTopNode();
     auto* extension = pv->GetUserExtension();

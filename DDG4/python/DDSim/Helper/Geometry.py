@@ -2,6 +2,9 @@
 
 from DDSim.Helper.ConfigHelper import ConfigHelper
 
+#: ROOT voxelization in ddsim if neither the user nor the compact file set it
+ROOT_VOXELIZATION_DEFAULT = True
+
 
 class Geometry(ConfigHelper):
   """Configuration for the Detector Construction."""
@@ -36,9 +39,26 @@ class Geometry(ConfigHelper):
     self._dumpDGDML_EXTRA = {"help": "If not empty, filename to dump the Geometry as GDML"}
     self.dumpGDML = ""
 
+    self._rootVoxelization = None
+
     self._regexSDDict = {}
 
     self._closeProperties()
+
+  @property
+  def rootVoxelization(self):
+    """ROOT voxelization of the geometry (not used by Geant4): True, False, or None (compact file's setting)"""
+    return self._rootVoxelization
+
+  @rootVoxelization.setter
+  def rootVoxelization(self, val):
+    if val is None or (isinstance(val, str) and val.lower() == "none"):
+      self._rootVoxelization = None
+      return
+    try:
+      self._rootVoxelization = ConfigHelper.makeBool(val)
+    except RuntimeError:
+      raise RuntimeError("malformed input '%s' for geometry.rootVoxelization" % val)
 
   @property
   def regexSensitiveDetector(self):
