@@ -682,6 +682,48 @@ Basics: & \\
 \hline
 \end{tabular}
 
+%=============================================================================
+\subsubsection{Geant4CalibrationCalorimeterAction}
+%=============================================================================
+\noindent
+Sensitive detector for sampling calorimeters. The standard hits are filled as by
+the \tts{Geant4ScintillatorCalorimeterAction}. In addition, calibration hits contain
+per cell the energy lost in the cell including its passive layers: the deposited,
+the invisible (e.g. nuclear binding) and the escaped (neutrino) energy.
+The sensitive detector is attached to the passive siblings of the sensitive
+volumes; a step in a passive volume belongs to the cell of the nearest sensitive
+sibling. The measurable energy of a particle follows the ATLAS convention:
+the kinetic energy for $e^-$, $p$, $n$ and nuclei, $E+m$ for $e^+$ and
+anti-nucleons, $E \mp m_p$ for other (anti-)baryons ($E \mp m_n$ for $\Sigma^-$),
+zero for neutrinos and $E$ otherwise.
+The stepping action \tts{Geant4EnergyBalanceAction} checks that the energy of all
+steps adds up to the energy of the primary particles in every event.
+
+\vspace{0.5cm}
+\noindent
+\begin{tabular}{ l p{10cm} }
+\hline
+Basics: & \\
+\hline
+\bold{Class name}      & \tts{Geant4SensitiveAction<Geant4CalibrationCalorimeter>}  \\
+\bold{File name}       & \tts{DDG4/plugins/Geant4CalibrationCalorimeterSD.cpp}     \\
+\bold{Hit collection}  & \tts{<coll>}, \tts{<coll>Calib}, \tts{<coll>CalibInvisible},
+                         \tts{<coll>CalibEscaped}, \tts{<coll>CalibEM}, and optionally
+                         the same with the suffix \tts{Prompt}                     \\
+\bold{Hit class}       & \tts{Geant4Calorimeter::Hit}                \\
+\bold{File name}       & \tts{DDG4/include/Geant4Data.h}             \\
+\hline
+\bold{Component Properties:}   &                                     \\
+\bold{ApplyBirksLaw}           & Apply Birks' law to the standard hits   \\
+\bold{IncludeComponents}       & Write the invisible, escaped and EM collections \\
+\bold{IncludePrompt}           & Write the prompt collections (default: off) \\
+\bold{PromptWindowMin/Max}     & Prompt time window in ns                \\
+\bold{PromptCorrectForPropagation} & Subtract the time of flight to the cell \\
+\bold{CalibContributions}      & MC contributions: \tts{none}, \tts{track} or \tts{step} \\
+\bold{PassiveVolumes}          & Regular expression selecting the passive volumes \\
+\hline
+\end{tabular}
+
 \newpage
 
 %=============================================================================

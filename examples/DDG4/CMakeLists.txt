@@ -108,6 +108,34 @@ if (DD4HEP_USE_GEANT4)
     REGEX_FAIL " ERROR ;EXCEPTION;Exception"
   )
   #
+  # Test calorimeter calibration hits
+  dd4hep_add_test_reg( DDG4_sim_CalibrationHits_MultiCollections
+    COMMAND    "${CMAKE_INSTALL_PREFIX}/bin/run_test_DDG4.sh"
+    EXEC_ARGS  ${Python_EXECUTABLE} ${DDG4examples_INSTALL}/scripts/CalibrationHits.py -batch -events 3
+               -compact file:${CMAKE_INSTALL_PREFIX}/examples/ClientTests/compact/MultiCollections.xml
+               -detector TestCal -min_fraction 0.95
+    REGEX_PASS "CalibrationHitsCheck: PASSED"
+    REGEX_FAIL "CalibrationHitsCheck: FAILED;EnergyBalance: FAILED; ERROR ;EXCEPTION;Exception"
+  )
+  dd4hep_add_test_reg( DDG4_sim_CalibrationHits_FCC_HcalBarrel
+    COMMAND    "${CMAKE_INSTALL_PREFIX}/bin/run_test_DDG4.sh"
+    EXEC_ARGS  ${Python_EXECUTABLE} ${DDG4examples_INSTALL}/scripts/CalibrationHits.py -batch -events 3
+               -compact file:${CMAKE_INSTALL_PREFIX}/examples/ClientTests/compact/FCC_HcalBarrel.xml
+               -detector HcalBarrel -min_fraction 0.95
+    REGEX_PASS "CalibrationHitsCheck: PASSED"
+    REGEX_FAIL "CalibrationHitsCheck: FAILED;EnergyBalance: FAILED; ERROR ;EXCEPTION;Exception"
+  )
+  #
+  # Test calorimeter calibration hits: the check must fail without the absorber
+  dd4hep_add_test_reg( DDG4_sim_CalibrationHits_FCC_HcalBarrel_NoPassive
+    COMMAND    "${CMAKE_INSTALL_PREFIX}/bin/run_test_DDG4.sh"
+    EXEC_ARGS  ${Python_EXECUTABLE} ${DDG4examples_INSTALL}/scripts/CalibrationHits.py -batch -events 3
+               -compact file:${CMAKE_INSTALL_PREFIX}/examples/ClientTests/compact/FCC_HcalBarrel.xml
+               -detector HcalBarrel -min_fraction 0.95 -passive NoSuchVolume
+    REGEX_PASS "CalibrationHitsCheck: FAILED"
+    REGEX_FAIL "EnergyBalance: FAILED;EXCEPTION;Exception"
+  )
+  #
   # Test G4 command UI
   dd4hep_add_test_reg( DDG4_sim_UIManager
     COMMAND    "${CMAKE_INSTALL_PREFIX}/bin/run_test_DDG4.sh"
