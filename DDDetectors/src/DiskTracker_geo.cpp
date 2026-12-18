@@ -12,9 +12,15 @@
 //==========================================================================
 //
 // Specialized generic detector constructor
-// 
+//
+// OBSOLETE: this constructor passes the full layer and slice thicknesses
+// to Tube, which takes half lengths, and places every slice of a layer at
+// the same z. It is kept unchanged so that existing geometries do not
+// change silently. Use DD4hep_DiskTracker_v2 instead.
+//
 //==========================================================================
 #include "DD4hep/DetFactoryHelper.h"
+#include "DD4hep/Printout.h"
 
 using namespace std;
 using namespace dd4hep;
@@ -24,6 +30,10 @@ static Ref_t create_detector(Detector& description, xml_h e, SensitiveDetector s
   xml_det_t  x_det     = e;
   Material   air       = description.air();
   string     det_name  = x_det.nameStr();
+  printout(WARNING,"DD4hep_DiskTracker",
+           "+++ %s: DD4hep_DiskTracker is obsolete: its layers and slices are twice "
+           "as thick as specified and the slices of a layer overlap. "
+           "Use DD4hep_DiskTracker_v2.",det_name.c_str());
   bool       reflect   = x_det.reflect();
   DetElement sdet(det_name,x_det.id());
   Assembly   assembly(det_name);
