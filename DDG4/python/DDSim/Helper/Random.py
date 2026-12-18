@@ -11,6 +11,9 @@ logger = logging.getLogger(__name__)
 _random_counter = 0
 _random_counter_lock = threading.Lock()
 
+# name of the Geant4EventSeed run action
+EVENT_SEEDER_NAME = 'EventSeeder'
+
 
 def _get_random_id():
   """Get a globally unique ID for Geant4Random across all threads"""
@@ -90,13 +93,33 @@ class Random (ConfigHelper):
     """
     if self.seed is not None and self.enableEventSeed:
       # Use shared=False so the seeder registers on the worker's event/stacking action sequences.
-      seeder_name = 'Geant4EventSeed/EventSeeder'
+      seeder_name = 'Geant4EventSeed/' + EVENT_SEEDER_NAME
       eventseed = DDG4.RunAction(kernel, seeder_name, shared=False)
       # Explicitly add to run action sequence
       kernel.runAction().add(eventseed)
       self._eventseeds.append(eventseed)  # keep reference alive
       logger.info("EventSeeder added to run action of kernel %s", kernel)
       return eventseed
+    return None
+
+  def setupPrimariesSeeder(self, DDG4, kernel, mask):
+    """Setup the action seeding the generator actions that follow it for the input with the given mask.
+
+    To be placed after the input, before the actions using random numbers (vertex smearing): it seeds them with
+    the event ID set by the input (the number of the event in the file), so that they do not depend on the number
+    of threads. The stream of the seed is different for each input, so that inputs whose events have the same
+    number get different random numbers, and from those used by the EventSeeder (0 and 1).
+
+    :param DDG4: DDG4 module
+    :param kernel: worker kernel (or the only kernel in ST mode)
+    :param int mask: mask of the input
+    :returns: the Geant4EventSeedPrimaries generator action, or None without event seed
+    """
+    if self.seed is not None and self.enableEventSeed:
+      seeder = DDG4.GeneratorAction(kernel, 'Geant4EventSeedPrimaries/EventSeedPrimaries%d' % mask)
+      seeder.EventSeeder = EVENT_SEEDER_NAME
+      seeder.Stream = 1 + mask
+      return seeder
     return None
 
   def initializeWorker(self, DDG4, kernel, output):

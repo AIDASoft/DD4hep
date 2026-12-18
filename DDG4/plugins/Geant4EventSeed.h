@@ -69,6 +69,37 @@ namespace dd4hep {
       void setSeed(const G4Event*, bool checkForParameters = true, unsigned int stream = 0);
     };
 
+    /// Generator action to seed the actions that follow it in the generation (e.g. the vertex smearing of an input)
+    /**
+     *  Geant4EventSeed seeds the generation of the primaries at its beginning, with the Geant4 event ID. An input
+     *  action (Geant4InputAction) then sets the event ID to the number of the event read from the file: in
+     *  multi-threading the worker that gets the event ID m reads the next event n of the file, so the random numbers
+     *  used after the input (e.g. by the vertex smearing) would depend on the scheduling of the threads. Placed after
+     *  the input, this action seeds them again with the event ID set by the input, with its own stream, so that they
+     *  are the same for any number of threads and do not depend on the random numbers used before. The seed is
+     *  computed by the Geant4EventSeed run action, with the stream of this action: it must differ from those of the
+     *  run action (0 for the simulation, 1 for the beginning of the generation), and between the actions of
+     *  different inputs, whose events may have the same event ID.
+     *
+     *  \ingroup DD4HEP_SIMULATION
+     */
+    class Geant4EventSeedPrimaries: public Geant4GeneratorAction {
+    protected:
+      /// Property: name of the Geant4EventSeed run action
+      std::string m_seederName;
+      /// Property: stream of the seed (at least 2)
+      int m_stream;
+      /// The Geant4EventSeed run action, found at the first event
+      Geant4EventSeed* m_seeder;
+    public:
+      /// Standard constructor with initializing arguments
+      Geant4EventSeedPrimaries(Geant4Context*, const std::string&);
+      /// Default destructor
+      virtual ~Geant4EventSeedPrimaries();
+      /// Callback to generate primary particles
+      virtual void operator()(G4Event*) override;
+    };
+
     /*
 
       Hashing for random seed as used in Marlin EventSeeder processor
