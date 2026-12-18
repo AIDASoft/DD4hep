@@ -83,6 +83,11 @@ namespace  {
     typedef std::vector<const TGeoNode*> Chain;
     // typedef std::map<VolumeID,Geant4TouchableHandler::Geant4PlacementPath> Registries;
     typedef std::set<VolumeID> Registries;
+    struct ChainHash  {
+      std::size_t operator()(const Chain& c) const  {
+        return detail::hash64(c.data(), c.size()*sizeof(Chain::value_type));
+      }
+    };
 
     /// Reference to the Detector instance
     const Detector&     m_detDesc;
@@ -94,6 +99,8 @@ namespace  {
     long                m_debug { 0 };
     /// Per-volume cache: does this volume's subtree contain any dd4hep-sensitive volumes?
     std::unordered_map<TGeoVolume*, bool> m_has_sensitive;
+    /// Geant4 placements of the assembly imprints indexed by their TGeo placement chain
+    std::unordered_map<Chain, const G4VPhysicalVolume*, ChainHash> m_imprints;
     
     /// Default constructor
     Populator(const Detector& description, Geant4GeometryInfo& g, long dbg)
@@ -104,6 +111,10 @@ namespace  {
         g.g4DebugInfo = new Geant4GeometryInfo::DebugInfo();
       }
 #endif
+      for( const auto& [vol, imprints] : g.g4VolumeImprints )  {
+        for( const auto& [chain, phys] : imprints )
+          m_imprints.emplace(chain, phys);
+      }
     }
     /// Default destructor
     ~Populator()  {
@@ -193,7 +204,6 @@ namespace  {
 
     void add_entry(SensitiveDetector sd, const TGeoNode* n, const PlacedVolume::VolIDs& ids, const Chain& nodes) {
       Chain        control;
-      Volume       vol;
       Readout      rdout           = sd.readout();
       IDDescriptor iddesc          = rdout.idSpec();
       VolumeID     code            = iddesc.encode(ids);
@@ -228,21 +238,14 @@ namespace  {
             continue;
           }
           control.insert(control.begin(),node);
-          vol = Volume(node->GetVolume());
-          auto iVolImp = m_geo.g4VolumeImprints.find(vol);
-          if ( iVolImp != m_geo.g4VolumeImprints.end() )  {
-            for(const auto& imp : iVolImp->second )  {
-              const auto& c = imp.first;
-              if ( c.size() <= control.size() && control == c )  {
-                path.emplace_back(imp.second);
-                if ( isActivePrintLevel(print_chain) )
-                  printout(print_chain, "Geant4VolumeManager", "+++     Chain: Node OK: %s %s -> %s",
-                           node->GetName(), detail::tools::placementPath(c,false).c_str(),
-                           imp.second->GetName().c_str());
-                control.clear();
-                break;
-              }
-            }
+          auto imp = m_imprints.find(control);
+          if ( imp != m_imprints.end() )  {
+            path.emplace_back(imp->second);
+            if ( isActivePrintLevel(print_chain) )
+              printout(print_chain, "Geant4VolumeManager", "+++     Chain: Node OK: %s %s -> %s",
+                       node->GetName(), detail::tools::placementPath(control,false).c_str(),
+                       imp->second->GetName().c_str());
+            control.clear();
           }
         }
         if ( control.empty() )  {
