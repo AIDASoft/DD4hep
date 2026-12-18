@@ -70,6 +70,9 @@ namespace dd4hep {
     /// VolumeManager m_volManager;
     DetectorBuildType m_buildType;
 
+    /// ROOT voxelization setting per source (-1: not set)
+    int               m_rootVoxelization[3] {-1, -1, -1};   //! not persistent
+
     /// Optical surface manager
     detail::OpticalSurfaceManagerObject* m_surfaceManager {nullptr};   //! not persistent
 
@@ -144,6 +147,11 @@ namespace dd4hep {
 
     /// Access an existing extension object from the Detector instance
     virtual void* userExtension(unsigned long long int key, bool alert=true) const  override;
+
+    /// Set ROOT voxelization on or off for the given source
+    virtual void setRootVoxelization(bool value, RootVoxelizationSource source)  override;
+    /// ROOT voxelization setting in effect (default: on)
+    virtual bool rootVoxelization() const  override;
 
     virtual Handle<NamedObject> getRefChild(const HandleMap& e, const std::string& name, bool throw_if_not = true) const;
 

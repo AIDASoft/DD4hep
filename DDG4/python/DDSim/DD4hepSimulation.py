@@ -538,6 +538,13 @@ class DD4hepSimulation(object):
     kernel = DDG4.Kernel()
     dd4hep.setPrintLevel(self.printLevel)
 
+    from DDSim.Helper import Geometry as _geometry
+    voxelSource = dd4hep.Detector.RootVoxelizationSource
+    if self.geometry.rootVoxelization is None:
+      voxelize, source = _geometry.ROOT_VOXELIZATION_DEFAULT, voxelSource.ApplicationDefault
+    else:
+      voxelize, source = self.geometry.rootVoxelization, voxelSource.User
+    kernel.detectorDescription().setRootVoxelization(voxelize, source)
     for compactFile in self.compactFile:
       kernel.loadGeometry(str("file:" + os.path.abspath(compactFile)))
     detectorDescription = kernel.detectorDescription()

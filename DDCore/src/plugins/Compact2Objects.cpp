@@ -1729,6 +1729,9 @@ template <> void Converter<Compact>::operator()(xml_h element) const {
       build_reflections = steer.attr<bool>(_U(reflect));
     if ( steer.hasAttr(_U(option))  )
       close_option = steer.attr<std::string>(_U(option));
+    if ( steer.hasAttr(_Unicode(rootVoxelization)) )
+      description.setRootVoxelization(steer.attr<bool>(_Unicode(rootVoxelization)),
+                                      Detector::RootVoxelizationSource::CompactFile);
 
     for (xml_coll_t clr(steer, _U(clear)); clr; ++clr) {
       std::string nam = clr.hasAttr(_U(name)) ? clr.attr<std::string>(_U(name)) : std::string();

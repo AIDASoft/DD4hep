@@ -328,6 +328,13 @@ namespace dd4hep {
     /// Access an existing extension object from the detector element (low level member function)
     virtual void* userExtension(unsigned long long int key, bool alert=true) const = 0;
 
+    /// Sources of the ROOT voxelization setting (option "nv"); a later one takes precedence
+    enum class RootVoxelizationSource : int { ApplicationDefault = 0, CompactFile = 1, User = 2 };
+    /// Set ROOT voxelization on or off for the given source
+    virtual void setRootVoxelization(bool value, RootVoxelizationSource source) = 0;
+    /// ROOT voxelization setting in effect (default: on)
+    virtual bool rootVoxelization() const = 0;
+
     /// Extend the sensitive detector element with an arbitrary structure accessible by the type
     template <typename IFACE, typename CONCRETE> IFACE* addExtension(CONCRETE* c)  {
       return (IFACE*) addUserExtension(detail::typeHash64<IFACE>(),
