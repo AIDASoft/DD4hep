@@ -178,8 +178,9 @@ long detail::DD4hepUI::importROOT(const char* file_name)    const    {
 /// Create ROOT interpreter instance
 long detail::DD4hepUI::createInterpreter(int argc, char** argv)  {
   if ( 0 == gApplication )  {
-    std::pair<int, char**> a(argc,argv);
-    gApplication = new TRint("DD4hepUI", &a.first, a.second);
+    gApplication = argc > 0 && argv
+      ? new TRint("DD4hepUI", &argc, argv)
+      : new TRint("DD4hepUI", nullptr, nullptr);
     printout(INFO,"DD4hepUI","++ Created ROOT interpreter instance for DD4hepUI.");
     return 1;
   }

@@ -222,8 +222,7 @@ DECLARE_APPLY(DD4hep_Function,run_function)
  */
 static long run_interpreter(Detector& /* description */, int argc, char** argv) {
   if ( 0 == gApplication )  {
-    std::pair<int, char**> a(argc,argv);
-    gApplication = new TRint("DD4hepRint", &a.first, a.second);
+    gApplication = new TRint("DD4hepRint", nullptr, nullptr);
     printout(INFO,"DD4hepRint","++ Created ROOT interpreter instance for DD4hepUI.");
   }
   for(int i=0; i<argc; ++i)   {
