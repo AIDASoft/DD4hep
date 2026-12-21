@@ -132,4 +132,34 @@ void Geant4EventSeed::setSeed(const G4Event* evt, bool checkForEventParameters, 
 
 }
 
+/// Standard constructor
+Geant4EventSeedPrimaries::Geant4EventSeedPrimaries(Geant4Context* c, const std::string& nam)
+  : Geant4GeneratorAction(c, nam), m_seeder(nullptr)
+{
+  declareProperty("EventSeeder", m_seederName = "EventSeeder");
+  declareProperty("Stream", m_stream = 2);
+  InstanceCount::increment(this);
+}
+
+/// Default destructor
+Geant4EventSeedPrimaries::~Geant4EventSeedPrimaries() {
+  InstanceCount::decrement(this);
+}
+
+/// Callback to generate primary particles
+void Geant4EventSeedPrimaries::operator()(G4Event* evt) {
+  if ( !m_seeder ) {
+    m_seeder = dynamic_cast<Geant4EventSeed*>(runAction().get(m_seederName));
+    if ( !m_seeder ) {
+      except("No Geant4EventSeed run action with the name %s", m_seederName.c_str());
+    }
+    if ( m_stream < 2 ) {
+      except("Stream %d is used by the Geant4EventSeed run action %s: use a stream >= 2",
+             m_stream, m_seederName.c_str());
+    }
+  }
+  m_seeder->setSeed(evt, false, static_cast<unsigned int>(m_stream));
+}
+
 DECLARE_GEANT4ACTION(Geant4EventSeed)
+DECLARE_GEANT4ACTION(Geant4EventSeedPrimaries)
