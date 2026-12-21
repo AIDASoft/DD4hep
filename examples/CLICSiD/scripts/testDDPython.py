@@ -17,7 +17,7 @@ import os
 import logging
 import platform
 if platform.system() == "Darwin":
-  gSystem.SetDynamicPath(os.environ['DD4HEP_LIBRARY_PATH'])
+  gSystem.AddDynamicPath(os.environ['DD4HEP_LIBRARY_PATH'])
 gSystem.Load('libglapi')
 gSystem.Load('libDDPython')
 from ROOT import dd4hep as Core  # noqa

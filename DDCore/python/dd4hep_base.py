@@ -148,7 +148,7 @@ def loaddd4hep():
 
   import platform
   if platform.system() == "Darwin":
-    gSystem.SetDynamicPath(os.environ['DD4HEP_LIBRARY_PATH'])
+    gSystem.AddDynamicPath(os.environ['DD4HEP_LIBRARY_PATH'])
     os.environ['DYLD_LIBRARY_PATH'] = os.pathsep.join([os.environ['DD4HEP_LIBRARY_PATH'],
                                                        os.environ.get('DYLD_LIBRARY_PATH', '')]).strip(os.pathsep)
   result = gSystem.Load("libDDCore")
