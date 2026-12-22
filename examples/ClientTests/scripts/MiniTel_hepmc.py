@@ -30,7 +30,7 @@ def run():
     DDG4.setPrintLevel(DDG4.OutputLevel.WARNING)
     m.kernel.UI = ''
   m.configure()
-  m.defineOutput()
+  m.defineOutput('MiniTel_hepmc')
   fname = os.environ['DD4hepExamplesINSTALL'] + '/examples/DDG4/data/Muons10GeV.HEPEvt'
   m.setupInput('Geant4EventReaderHepEvtShort|' + fname)
   m.setupGenerator()

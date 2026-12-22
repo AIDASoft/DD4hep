@@ -29,7 +29,7 @@ def run():
   if args.batch:
     m.kernel.UI = ''
   m.configure()
-  m.defineOutput()
+  m.defineOutput('MiniTel_steplimiter')
   fname = os.environ['DD4hepExamplesINSTALL'] + '/examples/DDG4/data/Muons10GeV.HEPEvt'
   m.setupInput('Geant4EventReaderHepEvtShort|' + fname)
   m.setupGenerator()

@@ -10,7 +10,6 @@
 # ==========================================================================
 import os
 import sys
-import time
 import DDG4
 from DDG4 import OutputLevel as Output
 from g4units import GeV, MeV
@@ -28,6 +27,7 @@ from g4units import GeV, MeV
 
 def run():
   batch = False
+  output = 'MultiCollections'
   kernel = DDG4.Kernel()
   install_dir = os.environ['DD4hepExamplesINSTALL']
   geometry = "file:" + install_dir + "/examples/ClientTests/compact/MultiCollections.xml"
@@ -38,6 +38,8 @@ def run():
       geometry = sys.argv[i + 1]
     elif sys.argv[i] == '-input':
       geometry = sys.argv[i + 1]
+    elif sys.argv[i] == '-output':
+      output = sys.argv[i + 1]
     elif sys.argv[i] == '-batch':
       batch = True
     elif sys.argv[i] == 'batch':
@@ -53,7 +55,7 @@ def run():
   # Configure field
   geant4.setupTrackingField(prt=True)
   # Configure I/O
-  geant4.setupROOTOutput('RootOutput', 'Multi_coll_' + time.strftime('%Y-%m-%d_%H-%M'), mc_truth=True)
+  geant4.setupROOTOutput('RootOutput', output, mc_truth=True)
   # Setup particle gun
   geant4.setupGun("Gun", particle='pi-', energy=10 * GeV, multiplicity=1)
 
