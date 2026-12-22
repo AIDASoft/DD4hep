@@ -626,6 +626,12 @@ class DD4hepSimulation(object):
     ph.addPhysicsConstructor(str('G4StepLimiterPhysics'))
     _phys.add(ph)
 
+    # add the G4UserSpecialCuts to activate the other user limits in volumes (time_max, track_length_max,
+    # ekin_min, range_min), G4StepLimiterPhysics no longer does this since Geant4 11.5
+    if self.physics.userSpecialCuts:
+      uc = DDG4.PhysicsList(kernel, 'Geant4UserSpecialCutsPhysics/UserSpecialCuts')
+      _phys.add(uc)
+
     dd4hep.setPrintLevel(self.printLevel)
 
     from ROOT import PyDDG4

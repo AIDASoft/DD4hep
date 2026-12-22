@@ -260,6 +260,33 @@ if (DD4HEP_USE_GEANT4)
       FAIL_REGULAR_EXPRESSION "TEST_FAILED")
   endif()
 
+  # the user limit time_max has to stop neutral and charged particles: needs G4UserSpecialCuts,
+  # which G4StepLimiterPhysics no longer adds since Geant4 11.5
+  if(DD4HEP_USE_EDM4HEP AND podio_VERSION VERSION_GREATER_EQUAL 1.6.0)
+    foreach(PARTICLE geantino mu-)
+      add_test(NAME t_ddsim_user_special_cuts_${PARTICLE}
+        COMMAND "${CMAKE_INSTALL_PREFIX}/bin/run_test.sh"
+          ddsim --compactFile=${CMAKE_CURRENT_SOURCE_DIR}/inputFiles/UserSpecialCuts.xml
+                --output.physics 0
+                --runType=batch -N=2 -G
+                --gun.particle ${PARTICLE} --gun.energy 10*GeV
+                --gun.position \"0.0 0.0 0.0\" --gun.direction \"1.0 0.0 0.0\"
+                --outputFile=user_special_cuts_${PARTICLE}.edm4hep.root
+                --part.userParticleHandler=)
+      set_tests_properties(t_ddsim_user_special_cuts_${PARTICLE} PROPERTIES
+        FIXTURES_SETUP ddsim_user_special_cuts_${PARTICLE}
+        FAIL_REGULAR_EXPRESSION "Exception;EXCEPTION;ERROR;Error")
+
+      add_test(NAME t_ddsim_user_special_cuts_${PARTICLE}_check
+        COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/python/check_user_special_cuts.py
+                user_special_cuts_${PARTICLE}.edm4hep.root --time-max 2.0)
+      set_tests_properties(t_ddsim_user_special_cuts_${PARTICLE}_check PROPERTIES
+        FIXTURES_REQUIRED ddsim_user_special_cuts_${PARTICLE}
+        PASS_REGULAR_EXPRESSION "TEST_PASSED"
+        FAIL_REGULAR_EXPRESSION "TEST_FAILED")
+    endforeach()
+  endif()
+
   #---Multi-threading tests---------------------------------------------------------
   # disable tests for geant4 version 10.7
   set(disable_mt_tests FALSE)

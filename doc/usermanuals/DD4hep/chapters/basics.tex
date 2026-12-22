@@ -530,6 +530,18 @@ The other allowed data type is {\texttt{string}}. {\texttt{string}} values are s
     </limitset>
 </limits>
 \end{minted}
+The supported limits are \texttt{step\_length\_max}, \texttt{track\_length\_max}, \texttt{time\_max},
+\texttt{ekin\_min} and \texttt{range\_min}. In Geant4 the limit \texttt{step\_length\_max} is enforced
+by the process \texttt{G4StepLimiter}, the other limits by the process \texttt{G4UserSpecialCuts}.
+\texttt{ddsim} adds both processes: \texttt{G4StepLimiter} with the physics constructor
+\texttt{G4StepLimiterPhysics}, and \texttt{G4UserSpecialCuts} with the physics list action
+\texttt{Geant4UserSpecialCutsPhysics} (option \texttt{--physics.userSpecialCuts}).
+Since Geant4 11.5 \texttt{G4StepLimiterPhysics} no longer adds \texttt{G4UserSpecialCuts}, so
+with a DDG4 steering file this action has to be added as well:
+\begin{minted}[frame=single,framesep=3pt,breaklines=true,tabsize=2,linenos,fontsize=\small]{python}
+phys = kernel.physicsList()
+phys.adopt(DDG4.PhysicsList(kernel, 'Geant4UserSpecialCutsPhysics/UserSpecialCuts'))
+\end{minted}
 
 \item {\textbf{The \texttt{detectors}}} section contains subtrees of the type \texttt{<detector>} which contain all parameters used by the \textit{detector constructors} to actually expand the geometrical structure. Each subdetector has a name and a type, where the type is used to call the proper constructor plugin. If the subdetector element is sensitive, a forward reference to the corresponding readout structure is mandatory. The remaining parameters are user defined:
 
