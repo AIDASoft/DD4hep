@@ -52,6 +52,7 @@ class Physics(ConfigHelper):
         "help": "Drop primary particles that start outside the world volume."
                 " By default such particles abort the run, because Geant4 cannot track them"}
     self.skipParticlesOutsideWorldVolume = False
+    self._userSpecialCuts = True
     self._closeProperties()
     Physics.__doc__ += "\n\n" + self.setupUserPhysics.__doc__
 
@@ -168,6 +169,22 @@ class Physics(ConfigHelper):
   @decays.setter
   def decays(self, val):
     self._decays = val
+
+  @property
+  def userSpecialCuts(self):
+    """Add the G4UserSpecialCuts process to all particles that are not short-lived.
+
+    This process enforces the user limits time_max, track_length_max, ekin_min and range_min.
+    Up to Geant4 11.4 the G4StepLimiterPhysics, which ddsim always adds, already did this.
+    Since Geant4 11.5 it no longer does, so the Geant4UserSpecialCutsPhysics plugin adds the process.
+    Particles which already have the process are not changed, so with Geant4 < 11.5 nothing changes.
+    Set to False to not add the process, which with Geant4 >= 11.5 disables these limits.
+    """
+    return self._userSpecialCuts
+
+  @userSpecialCuts.setter
+  def userSpecialCuts(self, val):
+    self._userSpecialCuts = ConfigHelper.makeBool(val)
 
   @property
   def list(self):  # noqa: A003

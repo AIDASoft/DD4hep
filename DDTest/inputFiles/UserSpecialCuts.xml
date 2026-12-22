@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lccdd>
+<!-- #==========================================================================
+     #  AIDA Detector description implementation
+     #==========================================================================
+     # Copyright (C) Organisation europeenne pour la Recherche nucleaire (CERN)
+     # All rights reserved.
+     #
+     # For the licensing terms see $DD4hepINSTALL/LICENSE.
+     # For the list of contributors see $DD4hepINSTALL/doc/CREDITS.
+     #
+     #==========================================================================
+-->
+
+  <info name="UserSpecialCuts"
+        title="Box of air with a time_max user limit"
+        author="W. Deconinck"
+        url="https://github.com/AIDASoft/DD4hep"
+        status="development"
+        version="1.0">
+    <comment>
+      Particles starting at the origin have to be killed by G4UserSpecialCuts
+      at time_max, i.e. at about 60 cm for particles with beta = 1, instead of
+      leaving the 2 m box and the 5 m world.
+    </comment>
+  </info>
+
+  <includes>
+    <gdmlFile ref="${DD4hepINSTALL}/DDDetectors/compact/elements.xml"/>
+    <gdmlFile ref="${DD4hepINSTALL}/DDDetectors/compact/materials.xml"/>
+  </includes>
+
+  <define>
+    <constant name="world_size" value="5*m"/>
+    <constant name="world_x" value="world_size"/>
+    <constant name="world_y" value="world_size"/>
+    <constant name="world_z" value="world_size"/>
+  </define>
+
+  <limits>
+    <limitset name="UserSpecialCutsLimitSet">
+      <limit name="time_max" particles="*" value="2.0" unit="ns"/>
+    </limitset>
+  </limits>
+
+  <detectors>
+    <detector id="1" name="UserSpecialCutsBox" type="DD4hep_BoxSegment" readout="UserSpecialCutsHits"
+              sensitive="true" limits="UserSpecialCutsLimitSet">
+      <material name="Air"/>
+      <sensitive type="tracker"/>
+      <box x="2*m" y="2*m" z="2*m"/>
+    </detector>
+  </detectors>
+
+  <readouts>
+    <readout name="UserSpecialCutsHits">
+      <id>system:8</id>
+    </readout>
+  </readouts>
+</lccdd>
