@@ -44,7 +44,7 @@ def run():
   seq, act = m.geant4.addDetectorConstruction("Geant4DetectorSensitivesConstruction/ConstructSD")
   m.ui.Commands = cmds
   m.configure()
-  m.defineOutput()
+  m.defineOutput(args.output or 'MiniTel')
   m.setupGun()
   m.setupGenerator()
   m.setupPhysics()
