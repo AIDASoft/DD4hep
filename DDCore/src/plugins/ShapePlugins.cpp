@@ -1206,6 +1206,8 @@ DECLARE_DETELEMENT(DD4hep_TestShape_Creator,create_shape)
 
 /// Plugin factory to check shape meshes against a reference file
 /**
+ *  The optional attribute alt_ref is a second reference file, for meshes that
+ *  depend on how ROOT was compiled. The mesh has to match one of the two.
  *
  *  \author  M.Frank
  *  \version 1.0
@@ -1218,7 +1220,7 @@ void* shape_mesh_verifier(Detector& description, int argc, char** argv)    {
   int          ref_cr = x_test.hasAttr(_U(create)) ? x_test.attr<int>(_U(create)) : 0;
   int          nseg   = x_test.hasAttr(_U(segmentation)) ? x_test.attr<int>(_U(segmentation)) : -1;
   TString      ref    = x_test.refStr().c_str();
-  std::string  ref_str;  
+  std::string  alt    = x_test.hasAttr(xml_tag_t("alt_ref")) ? x_test.attr<std::string>(xml_tag_t("alt_ref")) : "";
   std::stringstream os;
 
   if ( nseg > 0 )   {
@@ -1247,15 +1249,22 @@ void* shape_mesh_verifier(Detector& description, int argc, char** argv)    {
     printout(INFO,"Mesh_Verifier","+++ Successfully wrote reference file: "+x_test.refStr());
   }
   else if ( ref.Length() > 0 )  {
-    char c;
-    std::ifstream in(ref.Data(), std::fstream::in);
-    if ( !in.is_open() )   {
-      except("Mesh_Verifier","+++ FAILED to access reference file: "+x_test.refStr());
+    auto read_reference = [](const std::string& name)   {
+      TString path = name.c_str();
+      gSystem->ExpandPathName(path);
+      std::ifstream in(path.Data(), std::fstream::in);
+      if ( !in.is_open() )   {
+        except("Mesh_Verifier","+++ FAILED to access reference file: "+name);
+      }
+      std::stringstream content;
+      content << in.rdbuf();
+      printout(INFO,"Mesh_Verifier","+++ Successfully read reference file: "+name);
+      return content.str();
+    };
+    std::string ref_str = read_reference(x_test.refStr());
+    if ( ref_str != os.str() && !alt.empty() )  {
+      ref_str = read_reference(alt);
     }
-    while (in.get(c))          // loop getting single characters
-      ref_str += c;
-    in.close();
-    printout(INFO,"Mesh_Verifier","+++ Successfully read reference file: "+x_test.refStr());
     if ( ref_str != os.str() )  {
       printout(ERROR,"Mesh_Verifier","+++ Output and reference differ! Please check.");
       return Constant("FAILURE",os.str().c_str()).ptr();
