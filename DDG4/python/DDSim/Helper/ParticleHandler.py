@@ -84,7 +84,7 @@ class ParticleHandler(ConfigHelper):
 
   @printStartTracking.setter
   def printStartTracking(self, val):
-    self._printEndTracking = val
+    self._printStartTracking = val
 
   @property
   def printEndTracking(self):

@@ -63,6 +63,7 @@ class Random (ConfigHelper):
 
     self._random.Seed = self.seed
     self._random.Luxury = self.luxury
+    self._random.Replace_gRandom = self.replace_gRandom
 
     if self.type is not None:
       self._random.Type = self.type
